@@ -41,6 +41,9 @@
     { "slug": "flare", "title": "FLARE 主動式檢索：沒把握的時候才去查", "en": "FLARE: Forward-Looking Active Retrieval", "level": 3, "status": "done", "file": "lessons/038-flare.html", "scenario": "技師要一份 PT-203 處置報告；模型先暫寫下一句，遇到門檻值、動作、復歸次數等低信心詞才檢索手冊並重寫" },
     { "slug": "query-decomposition", "title": "問題分解：一句話問了好幾件事，就先拆開再查", "en": "Query Decomposition (Self-Ask / Sub-questions)", "level": 2, "status": "done", "file": "lessons/039-query-decomposition.html", "scenario": "技師一句話問 PT-203 與 PT-205 各先檢查什麼、煞車線圈備品還有嗎；拆成三個子問題各自檢索，並比較漏拆與丟失關鍵詞" },
     { "slug": "speculative-rag", "title": "Speculative RAG：小模型平行打草稿，大模型只負責挑", "en": "Speculative RAG: Drafting & Verification", "level": 3, "status": "done", "file": "lessons/040-speculative-rag.html", "scenario": "技師問 PT-211 三支葉片角度偏差過大先檢查什麼；檢索到編碼器、旋角減速機、備援電源等 10 段，分群抽樣成子集，小模型平行寫草稿與理由，大模型驗證並挑出「先比對編碼器讀值」" },
-    { "slug": "llm-listwise-rerank", "title": "LLM 列表式重排：RankGPT 滑動窗口", "en": "LLM Listwise Reranking (RankGPT)", "level": 2, "status": "done", "file": "lessons/041-llm-listwise-rerank.html", "scenario": "技師問 YW-042 偏航誤差過大、風向標讀值正常要先查什麼；BM25 把告警統計與讀值說明排在前面，LLM 以由後往前的滑動窗口重排，把北向校正與偏航煞車殘壓帶到最前" }
+    { "slug": "llm-listwise-rerank", "title": "LLM 列表式重排：RankGPT 滑動窗口", "en": "LLM Listwise Reranking (RankGPT)", "level": 2, "status": "done", "file": "lessons/041-llm-listwise-rerank.html", "scenario": "技師問 YW-042 偏航誤差過大、風向標讀值正常要先查什麼；BM25 把告警統計與讀值說明排在前面，LLM 以由後往前的滑動窗口重排，把北向校正與偏航煞車殘壓帶到最前" },
+    { "slug": "hipporag", "title": "HippoRAG：知識圖譜加個人化 PageRank，一次檢索就走完多跳", "en": "HippoRAG", "level": 3, "status": "done", "file": "lessons/042-hipporag.html", "scenario": "技師問 WTG-05 拆下的 B24 批號瑕疵線圈還裝在哪些風機；工單抽成三元組建圖，從 WTG-05、PT-205、絕緣不良出發跑 PPR，經 B24 找到 WTG-12、WTG-31 的工單，並比較節點特異性與同義門檻" },
+    { "slug": "chain-of-note", "title": "Chain-of-Note：先替每段檢索結果寫閱讀筆記，再回答", "en": "Chain-of-Note", "level": 2, "status": "todo", "scenario": "技師問 PT-230 備援電源測試失敗的處置，檢索結果混了 OW-6 舊手冊、無關的 PT-203 段落與正確段落；模型先逐段寫筆記判斷相關與否，全部無關時回答「手冊未載明」" },
+    { "slug": "replug", "title": "REPLUG：每段文件各自生成，再依檢索分數加權合併", "en": "REPLUG Ensemble", "level": 3, "status": "todo", "scenario": "YW-042 偏航誤差的前 5 段各自搭配問題讓模型預測答案，依檢索分數加權合併機率，比較與把 5 段全部串進上下文的差異" }
 ]
 }

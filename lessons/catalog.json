@@ -713,6 +713,20 @@
         "重排序"
       ],
       "date": "2026-11-22"
+    },
+    {
+      "no": 42,
+      "slug": "hipporag",
+      "file": "lessons/042-hipporag.html",
+      "title": "HippoRAG：知識圖譜加個人化 PageRank，一次檢索就走完多跳",
+      "en": "HippoRAG: Knowledge Graph + Personalized PageRank",
+      "level": 3,
+      "summary": "多跳問題的第二跳證據常和問題字面完全不像。HippoRAG 建索引時用 LLM 把段落抽成三元組建圖，查詢時從問題實體出發跑個人化 PageRank，一次檢索就找齊證據。本堂用互動範例在瀏覽器建圖、算 PPR，比較節點特異性、同義門檻與 BM25 的差異。",
+      "tags": [
+        "高階",
+        "知識圖譜"
+      ],
+      "date": "2026-11-29"
     }
   ]
 }

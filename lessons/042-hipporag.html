@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HippoRAG：知識圖譜加個人化 PageRank，一次檢索就走完多跳｜RAG 動畫教室</title>
+<meta name="description" content="用動畫與互動範例認識 HippoRAG：建索引時用 LLM 把段落抽成知識三元組、建成圖，查詢時從問題裡的實體出發跑個人化 PageRank，一次檢索就找齊多跳問題的證據。">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/lesson.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span>RAG <b>動畫教室</b></span></a>
+  <nav><a href="../index.html#lessons">所有課程</a><a href="../index.html#roadmap">路線圖</a><button class="theme-btn" type="button">◐ 主題</button></nav>
+</div></header>
+
+<main class="wrap">
+  <p style="margin-top:28px"><span class="tag">第 042 堂</span><span class="tag lv3">高階</span><span class="tag">約 18 分鐘</span></p>
+  <h1>HippoRAG：知識圖譜加個人化 PageRank，一次檢索就走完多跳</h1>
+
+  <p class="lead">「WTG-05 拆下的線圈有瑕疵，<b>同一批</b>還裝在哪些風機？」答案藏在另外幾張工單裡，它們跟問題唯一的共同點是批號「B24」，而 B24 要先讀到第一張工單才知道。一次向量或關鍵字檢索找不到這種<b>多跳（multi-hop）</b>證據；IRCoT（第 034 堂）能邊推理邊檢索，但每一跳都要多呼叫一次 LLM。<b>HippoRAG</b> 模仿大腦海馬迴的索引方式：建索引時用 LLM 把每段抽成<b>知識三元組</b>、合成一張圖；查詢時從問題裡的實體出發跑<b>個人化 PageRank（Personalized PageRank, PPR）</b>，讓分數沿著關聯擴散，<b>一次檢索</b>就找齊兩跳的證據。</p>
+
+  <h2>🎬 動畫：從問題裡的實體出發，讓分數沿著圖擴散</h2>
+  <div class="player" id="p1"><div class="stage">
+<svg viewBox="0 0 920 430" role="img" aria-label="HippoRAG 動畫：一次檢索漏掉第二跳；OpenIE 抽三元組；建圖與同義邊；查詢實體連到起點；個人化 PageRank 擴散；節點機率加回段落；出處與限制；結果"><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--bad)" data-from="0" data-to="0">① 一次檢索：第二跳的證據字面上完全不像問題</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--doc)" data-from="1" data-to="1">② 建索引：LLM 把每段抽成知識三元組（OpenIE）</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--vec)" data-from="2" data-to="2">③ 建圖：名詞片語當節點，再補上同義邊</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--query)" data-from="3" data-to="3">④ 查詢：抽出問題裡的實體，連到圖上的起點</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--accent)" data-from="4" data-to="4">⑤ 個人化 PageRank：從起點擴散，機率匯集到橋接節點</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--good)" data-from="5" data-to="5">⑥ 節點機率加回段落：第二跳工單浮上來</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--warn)" data-from="6" data-to="6">⑦ 出處、數字與限制</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--good)" data-from="7">⑧ 結果：一次檢索就找齊兩跳的證據</text><rect x="8" y="76" width="904" height="344" rx="14" style="fill:none;stroke:var(--line);stroke-dasharray:4 5"/><g data-from="0" data-to="0"><rect x="24" y="106" width="868" height="34" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="458.0" y="127.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">技師：WTG-05 報 PT-205，拆檢發現煞車線圈絕緣不良；同一批線圈還裝在哪些風機？</text><path d="M458 140 L458 156" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><text x="24" y="174" font-size="12" font-weight="700" style="fill:var(--muted)">BM25 / 向量檢索前 5 段</text><rect x="24" y="184" width="420" height="30" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="234.0" y="203.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">1. WO-0512：WTG-05 拆下舊線圈批號 B24</text><rect x="24" y="220" width="420" height="30" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="234.0" y="239.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">2. WO-0377：WTG-05 調整釋放間隙</text><rect x="24" y="256" width="420" height="30" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="234.0" y="275.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">3. WO-0290：WTG-19 調整釋放間隙</text><rect x="24" y="292" width="420" height="30" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="234.0" y="311.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">4. 手冊：旋角馬達煞車年度保養</text><rect x="24" y="328" width="420" height="30" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="234.0" y="347.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">5. 手冊：PT-205 可能原因</text><text x="476" y="174" font-size="12" font-weight="700" style="fill:var(--good)">真正的答案在這兩段（BM25 排第 9、10 名）</text><rect x="476" y="184" width="416" height="30" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="684.0" y="203.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">WO-0388：WTG-12 更換線圈，安裝批號 B24</text><rect x="476" y="220" width="416" height="30" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="684.0" y="239.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">WO-0471：WTG-31 例行保養，新品批號 B24</text><text x="476" y="280" font-size="12" font-weight="700" style="fill:var(--bad)">這兩段沒有 WTG-05、PT-205、絕緣不良，</text><text x="476" y="302" font-size="12" font-weight="700" style="fill:var(--bad)">只有「B24」能把它們和問題連起來；</text><text x="476" y="324" font-size="12" font-weight="700" style="fill:var(--bad)">但 B24 要先讀完第 1 段才知道。</text><text x="476" y="356" font-size="11.5" style="fill:var(--muted)">IRCoT（第 034 堂）可以多輪交錯檢索，</text><text x="476" y="376" font-size="11.5" style="fill:var(--muted)">代價是每一跳都要再呼叫一次 LLM。</text><text x="24" y="400" font-size="11.5" class="t-muted">綠框 = 答案需要的段落　藍框 = 相關　紅虛線 = 只是字面相似；段落與排名為虛構示意（與互動範例同一份語料）。</text></g><g data-from="1" data-to="1"><rect x="24" y="110" width="400" height="76" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="224.0" y="143.9" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">工單 WO-2026-0512：WTG-05 報 PT-205，</text><text x="224.0" y="160.4" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">拆檢發現煞車線圈絕緣不良；舊線圈批號 B24。</text><path d="M430 148.0 L500 148.0" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="506" y="110" width="260" height="76" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="636.0" y="135.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">(WTG-05, 告警, PT-205)</text><text x="636.0" y="152.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">(WTG-05, 拆下批號, B24)</text><text x="636.0" y="168.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">(B24, 缺陷, 絕緣不良)</text><rect x="24" y="200" width="400" height="56" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="224.0" y="223.9" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">工單 WO-2026-0388：WTG-12 第 2 支葉片</text><text x="224.0" y="240.4" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">更換線圈，安裝批號 B24。</text><path d="M430 228.0 L500 228.0" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="506" y="200" width="260" height="56" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="636.0" y="232.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">(WTG-12, 安裝批號, B24)</text><rect x="24" y="270" width="400" height="56" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="224.0" y="293.9" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">工單 WO-2026-0471：WTG-31 例行保養</text><text x="224.0" y="310.4" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">時更換線圈，新品批號 B24。</text><path d="M430 298.0 L500 298.0" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="506" y="270" width="260" height="56" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="636.0" y="302.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">(WTG-31, 安裝批號, B24)</text><text x="830" y="146" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--llm)">LLM</text><text x="830" y="164" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">OpenIE</text><text x="830" y="182" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">抽取</text><text x="24" y="356" font-size="12" font-weight="700" style="fill:var(--doc)">先抽命名實體，再把實體放進提示抽三元組（論文用 1-shot 提示），主詞與受詞是名詞片語。</text><text x="24" y="380" font-size="12" font-weight="700" style="fill:var(--doc)">三段工單都出現「B24」，建圖時會合併成同一個節點：這就是把兩跳連起來的橋。</text><text x="24" y="404" font-size="11.5" class="t-muted">三元組為示意，實務上由 LLM 逐段抽取；互動範例使用預先抽好的三元組。</text></g><g data-from="2" data-to="2"><path d="M90.0 156.0 L90.0 234.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M148.0 142.5 L492.0 157.5" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M148.0 142.5 L492.0 157.5" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M492.0 169.1 L378.0 186.9" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M492.0 169.1 L378.0 186.9" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M608.0 152.8 L732.0 137.2" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M608.0 152.8 L732.0 137.2" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M608.0 168.7 L732.0 187.3" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M608.0 168.7 L732.0 187.3" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M148.0 259.1 L262.0 276.9" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M378.0 286.0 L492.0 286.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M608.0 286.0 L732.0 286.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M608.0 331.5 L732.0 300.5" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M90.0 266.0 L90.0 330.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M262.0 301.1 L148.0 330.9" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M550.0 302.0 L550.0 330.0" style="fill:none;stroke-width:2;stroke:var(--warn);stroke-dasharray:4 4"/><text x="562" y="322" font-size="11" font-weight="700" text-anchor="start" style="fill:var(--warn)">同義邊</text><text x="318" y="140" font-size="11" text-anchor="middle" style="fill:var(--muted)">拆下批號</text><text x="672" y="132" font-size="11" text-anchor="middle" style="fill:var(--muted)">安裝批號</text><rect x="34.0" y="126.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="90.0" y="144.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">WTG-05</text><rect x="34.0" y="236.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="90.0" y="254.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">PT-205</text><rect x="264.0" y="182.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="320.0" y="200.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">絕緣不良</text><rect x="494.0" y="146.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="550.0" y="164.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">B24</text><rect x="734.0" y="116.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="790.0" y="134.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">WTG-12</text><rect x="734.0" y="182.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="790.0" y="200.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">WTG-31</text><rect x="264.0" y="272.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="320.0" y="290.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">旋角馬達</text><rect x="494.0" y="272.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="550.0" y="290.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">煞車線圈</text><rect x="734.0" y="272.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="790.0" y="290.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">PT-BRK-07</text><rect x="494.0" y="332.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="550.0" y="350.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">旋角煞車線圈</text><rect x="34.0" y="332.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="90.0" y="350.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">釋放間隙</text><text x="24" y="392" font-size="12" font-weight="700" style="fill:var(--vec)">節點 = 名詞片語（告警、機組、批號、零件），邊 = 三元組關係；向量相似度超過門檻 τ 的兩個節點再連一條同義邊。</text><text x="24" y="412" font-size="11.5" class="t-muted">另外記下「每個節點從哪幾段抽出來」，查詢時用來把節點分數加回段落。圖為部分節點示意。</text></g><g data-from="3" data-to="3"><path d="M90.0 156.0 L90.0 234.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M148.0 142.5 L492.0 157.5" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M148.0 142.5 L492.0 157.5" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M492.0 169.1 L378.0 186.9" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M492.0 169.1 L378.0 186.9" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M608.0 152.8 L732.0 137.2" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M608.0 152.8 L732.0 137.2" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M608.0 168.7 L732.0 187.3" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M608.0 168.7 L732.0 187.3" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M148.0 259.1 L262.0 276.9" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M378.0 286.0 L492.0 286.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M608.0 286.0 L732.0 286.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M608.0 331.5 L732.0 300.5" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M90.0 266.0 L90.0 330.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M262.0 301.1 L148.0 330.9" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M550.0 302.0 L550.0 330.0" style="fill:none;stroke-width:2;stroke:var(--warn);stroke-dasharray:4 4"/><text x="562" y="322" font-size="11" font-weight="700" text-anchor="start" style="fill:var(--warn)">同義邊</text><text x="318" y="140" font-size="11" text-anchor="middle" style="fill:var(--muted)">拆下批號</text><text x="672" y="132" font-size="11" text-anchor="middle" style="fill:var(--muted)">安裝批號</text><rect x="34.0" y="126.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="90.0" y="144.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">WTG-05</text><rect x="34.0" y="236.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="90.0" y="254.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">PT-205</text><rect x="264.0" y="182.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="320.0" y="200.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">絕緣不良</text><rect x="494.0" y="146.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="550.0" y="164.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">B24</text><rect x="734.0" y="116.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="790.0" y="134.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">WTG-12</text><rect x="734.0" y="182.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="790.0" y="200.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">WTG-31</text><rect x="264.0" y="272.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="320.0" y="290.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">旋角馬達</text><rect x="494.0" y="272.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="550.0" y="290.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">煞車線圈</text><rect x="734.0" y="272.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="790.0" y="290.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">PT-BRK-07</text><rect x="494.0" y="332.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="550.0" y="350.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">旋角煞車線圈</text><rect x="34.0" y="332.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="90.0" y="350.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">釋放間隙</text><rect x="34.0" y="126.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:2.4"/><text x="90.0" y="144.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">WTG-05</text><rect x="34.0" y="236.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:2.4"/><text x="90.0" y="254.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">PT-205</text><rect x="264.0" y="182.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:2.4"/><text x="320.0" y="200.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">絕緣不良</text><text x="152" y="126" font-size="11" font-weight="700" text-anchor="start" style="fill:var(--query)">出現在 2 段 → s = 1/2</text><text x="152" y="232" font-size="11" font-weight="700" text-anchor="start" style="fill:var(--query)">出現在 5 段 → s = 1/5</text><text x="320" y="175" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--query)">出現在 1 段 → s = 1</text><text x="24" y="392" font-size="12" font-weight="700" style="fill:var(--query)">查詢 NER 抽出「WTG-05」「PT-205」「絕緣不良」，各自連到向量最相似的節點，當作 PPR 的起點。</text><text x="24" y="412" font-size="11.5" style="fill:var(--query)">節點特異性 s = 1 / 出現段數：PT-205 到處都是（統計、工單、手冊），起點權重被調低；罕見的「絕緣不良」權重最高。</text></g><g data-from="4" data-to="4"><path d="M90.0 156.0 L90.0 234.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M148.0 142.5 L492.0 157.5" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M148.0 142.5 L492.0 157.5" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M492.0 169.1 L378.0 186.9" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M492.0 169.1 L378.0 186.9" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M608.0 152.8 L732.0 137.2" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M608.0 152.8 L732.0 137.2" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M608.0 168.7 L732.0 187.3" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><g data-from="4" data-to="4"><path d="M608.0 168.7 L732.0 187.3" class="flow" style="fill:none;stroke-width:2.2;stroke:var(--accent)"/></g><path d="M148.0 259.1 L262.0 276.9" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M378.0 286.0 L492.0 286.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M608.0 286.0 L732.0 286.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M608.0 331.5 L732.0 300.5" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M90.0 266.0 L90.0 330.0" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M262.0 301.1 L148.0 330.9" style="fill:none;stroke-width:1.6;stroke:var(--line)"/><path d="M550.0 302.0 L550.0 330.0" style="fill:none;stroke-width:2;stroke:var(--warn);stroke-dasharray:4 4"/><text x="562" y="322" font-size="11" font-weight="700" text-anchor="start" style="fill:var(--warn)">同義邊</text><text x="318" y="140" font-size="11" text-anchor="middle" style="fill:var(--muted)">拆下批號</text><text x="672" y="132" font-size="11" text-anchor="middle" style="fill:var(--muted)">安裝批號</text><rect x="34.0" y="126.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="90.0" y="144.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">WTG-05</text><rect x="34.0" y="236.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="90.0" y="254.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">PT-205</text><rect x="264.0" y="182.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="320.0" y="200.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">絕緣不良</text><rect x="494.0" y="146.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="550.0" y="164.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">B24</text><rect x="734.0" y="116.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="790.0" y="134.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">WTG-12</text><rect x="734.0" y="182.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="790.0" y="200.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">WTG-31</text><rect x="264.0" y="272.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="320.0" y="290.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">旋角馬達</text><rect x="494.0" y="272.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="550.0" y="290.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">煞車線圈</text><rect x="734.0" y="272.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="790.0" y="290.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">PT-BRK-07</text><rect x="494.0" y="332.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="550.0" y="350.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">旋角煞車線圈</text><rect x="34.0" y="332.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="90.0" y="350.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">釋放間隙</text><rect x="34.0" y="126.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:2.4"/><text x="90.0" y="144.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">WTG-05</text><rect x="34.0" y="236.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:2.4"/><text x="90.0" y="254.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">PT-205</text><rect x="264.0" y="182.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:2.4"/><text x="320.0" y="200.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">絕緣不良</text><g class="pulse"><rect x="494.0" y="146.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--accent);stroke-width:2.6"/><text x="550.0" y="164.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--accent)">B24</text></g><rect x="734.0" y="116.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:2.2"/><text x="790.0" y="134.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">WTG-12</text><rect x="734.0" y="182.0" width="112" height="28" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:2.2"/><text x="790.0" y="200.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">WTG-31</text><text x="374.0" y="178.0" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--accent)">.32</text><text x="144.0" y="122.0" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--accent)">.21</text><text x="604.0" y="142.0" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--accent)">.20</text><text x="144.0" y="232.0" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--accent)">.10</text><text x="844.0" y="112.0" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--accent)">.03</text><text x="844.0" y="178.0" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--accent)">.03</text><text x="374.0" y="268.0" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--accent)">.01</text><text x="604.0" y="268.0" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--accent)">.01</text><text x="24" y="392" font-size="11.5" font-weight="700" style="fill:var(--accent)">隨機漫步每一步有 0.5 的機率回到起點，其餘沿著邊走。WTG-05 與「絕緣不良」兩個起點都連到 B24，機率在這裡匯集，</text><text x="24" y="412" font-size="11.5" class="t-muted">再流到 WTG-12、WTG-31。數字為互動範例的 PPR 機率（τ = 0.7、damping 0.5、含特異性）。</text></g><g data-from="5" data-to="5"><rect x="24" y="108" width="868" height="34" rx="4" style="fill:var(--panel);stroke:var(--accent);stroke-width:1.6"/><text x="458.0" y="129.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--accent)">段落分數 = 段落裡每個節點的 PPR 機率加總（節點 × 段落矩陣）</text><rect x="24" y="156" width="560" height="30" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="304.0" y="175.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">1. WO-0512：WTG-05、PT-205、B24、絕緣不良</text><rect x="600" y="164" width="238" height="14" rx="3" style="fill:var(--doc);opacity:.75"/><text x="846" y="176" font-size="11.5" font-weight="700" style="fill:var(--doc)">0.85</text><rect x="24" y="194" width="560" height="30" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="304.0" y="213.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">2. WO-0377：WTG-05、PT-205、釋放間隙</text><rect x="600" y="202" width="95" height="14" rx="3" style="fill:var(--bad);opacity:.75"/><text x="703" y="214" font-size="11.5" font-weight="700" style="fill:var(--bad)">0.34</text><rect x="24" y="232" width="560" height="30" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="304.0" y="251.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">3. WO-0388：WTG-12、B24</text><rect x="600" y="240" width="67" height="14" rx="3" style="fill:var(--good);opacity:.75"/><text x="675" y="252" font-size="11.5" font-weight="700" style="fill:var(--good)">0.24</text><rect x="24" y="270" width="560" height="30" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="304.0" y="289.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">4. WO-0471：WTG-31、B24</text><rect x="600" y="278" width="67" height="14" rx="3" style="fill:var(--good);opacity:.75"/><text x="675" y="290" font-size="11.5" font-weight="700" style="fill:var(--good)">0.24</text><rect x="24" y="308" width="560" height="30" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="304.0" y="327.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">5. 手冊 PT-205：PT-205、旋角馬達…</text><rect x="600" y="316" width="34" height="14" rx="3" style="fill:var(--doc);opacity:.75"/><text x="642" y="328" font-size="11.5" font-weight="700" style="fill:var(--doc)">0.12</text><text x="24" y="368" font-size="12" font-weight="700" style="fill:var(--good)">WO-0388、WO-0471 的文字和問題幾乎不像，卻因為包含 B24 這個高機率節點，升到第 3、4 名。</text><text x="24" y="392" font-size="12" font-weight="700" style="fill:var(--good)">一次 PPR 就完成兩跳；把前幾段交給 LLM，就能回答「同批 B24 還裝在 WTG-12、WTG-31」。</text><text x="24" y="412" font-size="11.5" class="t-muted">分數為互動範例的計算結果（多跳問題、預設參數）。</text></g><g data-from="6" data-to="6"><rect x="24" y="108" width="430" height="78" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="239.0" y="134.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">HippoRAG：Gutiérrez 等人，NeurIPS 2024</text><text x="239.0" y="151.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">靈感：海馬迴記憶索引理論</text><text x="239.0" y="167.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">LLM ≈ 新皮質，知識圖譜 + PPR ≈ 海馬迴索引</text><rect x="470" y="108" width="422" height="78" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="681.0" y="134.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">多跳問答：比當時最佳方法最多高約 20%</text><text x="681.0" y="151.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">單步檢索 ≈ 或優於 IRCoT 多輪檢索</text><text x="681.0" y="167.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">線上檢索便宜 10–30 倍、快 6–13 倍</text><rect x="24" y="204" width="430" height="78" rx="4" style="fill:var(--panel);stroke:var(--warn);stroke-width:1.6"/><text x="239.0" y="230.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--warn)">建索引要逐段呼叫 LLM 抽三元組</text><text x="239.0" y="247.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--warn)">NER 或 OpenIE 抽錯，起點就錯</text><text x="239.0" y="263.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--warn)">論文設定：同義門檻 τ = 0.8、damping 0.5</text><rect x="470" y="204" width="422" height="78" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="681.0" y="230.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">以實體為中心：問題裡沒有明確實體時</text><text x="681.0" y="247.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">語境線索容易丟失（concept-context tradeoff）</text><text x="681.0" y="263.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">HotpotQA 這類單跳較多的資料集提升有限</text><text x="24" y="318" font-size="12" font-weight="700" style="fill:var(--warn)">消融實驗：拿掉 PPR、只用查詢節點，召回明顯下降；拿掉節點特異性或同義邊也會下降。</text><text x="24" y="344" font-size="12" font-weight="700" style="fill:var(--warn)">後續 HippoRAG 2（ICML 2025）把段落也放進圖、改用「查詢對三元組」比對，並讓 LLM 過濾三元組。</text><text x="24" y="400" font-size="11.5" class="t-muted">數字摘自論文摘要與實驗；在自己的手冊與工單上是否值得，請用評估集（第 021 堂）驗證。</text></g><g data-from="7"><rect x="24" y="112" width="430" height="112" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="239.0" y="147.4" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">一次向量 / BM25 檢索</text><text x="239.0" y="163.9" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">前 5：WO-0512、WO-0377、WO-0290…</text><text x="239.0" y="180.4" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">只知道 WTG-05 拆下的是 B24</text><text x="239.0" y="196.9" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">LLM 答不出還有哪些風機</text><rect x="462" y="112" width="430" height="112" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="677.0" y="147.4" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">HippoRAG 一次 PPR 檢索</text><text x="677.0" y="163.9" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">前 5：WO-0512、WO-0377、WO-0388、WO-0471…</text><text x="677.0" y="180.4" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">同批 B24 還裝在 WTG-12、WTG-31</text><text x="677.0" y="196.9" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">不需要多輪 LLM 呼叫</text><text x="24" y="266" font-size="12" font-weight="700" style="fill:var(--good)">離線：OpenIE 抽三元組 → 名詞片語建圖 → 補同義邊。線上：查詢 NER → 連到起點 → 特異性加權 → PPR → 加回段落。</text><text x="24" y="294" font-size="12" font-weight="700" style="fill:var(--good)">適合答案藏在「實體關聯」裡的多跳問題：同批號、同料號、同一部機的歷史工單。</text><text x="24" y="400" font-size="11.5" class="t-muted">範例為虛構；右側為互動範例預設參數的結果。</text></g></svg>
+  </div></div>
+
+  <h2>🧩 重點整理</h2>
+  <div class="keypoints">
+    <div class="card"><b>離線：段落 → 三元組 → 圖</b>LLM 以 OpenIE（開放式資訊抽取）把每段抽成「主詞—關係—受詞」，名詞片語當節點、關係當邊；向量相似度超過門檻 τ 的節點再加一條同義邊。另外記下每個節點出自哪幾段。</div>
+    <div class="card"><b>線上：查詢實體當起點</b>LLM 從問題抽出實體（NER），各自連到向量最相似的節點。起點權重乘上<b>節點特異性</b> s = 1 / 出現段數：到處都出現的節點（如常見告警代碼）權重低，罕見的節點權重高，作用類似 IDF。</div>
+    <div class="card"><b>PPR 擴散，加回段落</b>從起點做個人化 PageRank：每一步有固定機率回到起點，其餘沿著邊走。多個起點共同連到的「橋接節點」會累積高分；段落分數 = 段落內節點機率的加總，字面不像但連得上的段落也能浮上來。</div>
+    <div class="card"><b>一次檢索換掉多輪呼叫</b>論文中單步 HippoRAG 的表現與多輪的 IRCoT 相當或更好，線上檢索便宜 10–30 倍、快 6–13 倍；兩者結合效果更好。代價是建索引要逐段呼叫 LLM，且抽取錯誤會直接讓起點走錯。</div>
+  </div>
+
+  <h2>🧪 互動範例：BM25 一次檢索 vs. HippoRAG（圖譜 + PPR）</h2>
+  <div class="prose"><p>知識庫是虛構的鷗灣離岸風場文件：《OW-8 運維手冊》旋角系統章節、維修工單、技術通報、備品料號表與工安規範，共 13 段。每段的三元組<b>預先抽好</b>（模擬 LLM 的 OpenIE 輸出），查詢實體也預先標好（模擬 NER）；<b>建圖、同義邊、實體連結、節點特異性、PPR 與段落計分都在瀏覽器裡真的計算</b>，相似度用中文二字詞向量代替嵌入模型。試試切換問題、關掉特異性或 PPR、調低同義門檻，看看第二跳的工單會不會進前 5 名。</p></div>
+  <div class="card demo" id="demo">
+    <div class="chips" id="qs"><button type="button" data-q="0" class="on">多跳：同一批線圈還裝在哪些風機？</button><button type="button" data-q="1">單跳：PT-203 過溫要檢查什麼？</button></div>
+    <div class="muted" style="font-size:13px;margin-top:8px">問題：<b id="qtext"></b></div>
+    <div class="row seg" id="spec" style="margin-top:10px"><button type="button" data-v="1" class="on">節點特異性：開</button><button type="button" data-v="0">關（所有起點同權重）</button></div>
+    <div class="row seg" id="walk" style="margin-top:8px"><button type="button" data-v="1" class="on">PPR 擴散</button><button type="button" data-v="0">不擴散（只用查詢節點）</button></div>
+    <label style="font-size:13px;display:block;margin-top:10px">同義邊門檻 τ（節點名稱相似度 ≥ τ 就連邊）= <b id="tv"></b>
+      <input type="range" id="tau" min="0.3" max="1" step="0.05" value="0.7" style="width:100%"></label>
+    <label style="font-size:13px;display:block;margin-top:10px">回到起點的機率（論文的 damping 設定 0.5）= <b id="rv"></b>
+      <input type="range" id="restart" min="0.1" max="0.9" step="0.05" value="0.5" style="width:100%"></label>
+    <div id="out" style="display:grid;gap:8px;margin-top:12px"></div>
+  </div>
+
+  <h2>💻 程式範例（Python）</h2>
+  <div class="prose"><p>最小實作：用 Claude 做 OpenIE 與查詢 NER，<code>networkx</code> 建圖並跑個人化 PageRank（<code>alpha=0.5</code>，即每步有 0.5 的機率回到起點），再把節點分數加回段落。為了讓範例不依賴嵌入模型，實體連結與同義邊用中文二字詞的餘弦相似度代替；正式使用時換成嵌入模型（論文用 Contriever 或 ColBERTv2，同義門檻 0.8）。需要 <code>pip install anthropic networkx</code>。</p></div>
+<pre class="code"><code><span class="k">import</span> json, math
+<span class="k">from</span> collections <span class="k">import</span> Counter, defaultdict
+<span class="k">import</span> anthropic
+<span class="k">import</span> networkx <span class="k">as</span> nx
+
+client = anthropic.<span class="f">Anthropic</span>()
+MODEL = <span class="s">"claude-sonnet-5"</span>
+TAU = <span class="s">0.7</span>       <span class="c"># 同義邊門檻（二字詞相似度；換成嵌入模型時論文用 0.8）</span>
+DOCS = [         <span class="c"># 虛構的鷗灣風場工單、手冊與技術通報</span>
+    <span class="s">"工單 WO-2026-0512：WTG-05 報 PT-205，拆檢發現煞車線圈絕緣不良，已換上新品；拆下的舊線圈批號 B24。"</span>,
+    <span class="s">"工單 WO-2026-0388：WTG-12 第 2 支葉片更換線圈，安裝批號 B24，完工後功能測試正常。"</span>,
+    <span class="s">"工單 WO-2026-0471：WTG-31 例行保養時更換線圈，新品批號 B24。"</span>,
+    <span class="s">"工單 WO-2026-0402：WTG-08 更換線圈，安裝批號 B19。"</span>,
+    <span class="s">"工單 WO-2026-0377：WTG-05 報 PT-205 煞車異常，清潔煞車並調整釋放間隙後復歸。"</span>,
+    <span class="s">"PT-205 旋角馬達煞車異常：常見原因為煞車線圈老化或釋放間隙過大，備品料號 PT-BRK-07。"</span>,
+]
+
+<span class="k">def</span> <span class="f">ask_json</span>(prompt):
+    msg = client.messages.<span class="f">create</span>(model=MODEL, max_tokens=<span class="s">800</span>,
+                                 messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: prompt}])
+    text = msg.content[<span class="s">0</span>].text
+    <span class="k">return</span> json.<span class="f">loads</span>(text[text.<span class="f">find</span>(<span class="s">"["</span>): text.<span class="f">rfind</span>(<span class="s">"]"</span>) + <span class="s">1</span>])
+
+<span class="k">def</span> <span class="f">openie</span>(passage):
+    <span class="k">return</span> <span class="f">ask_json</span>(<span class="s">"從段落抽出知識三元組，主詞與受詞用簡短名詞片語（告警代碼、機組、料號、批號、零件、缺陷）。"</span>
+                    <span class="s">'只輸出 JSON 陣列，例如 [["WTG-05", "告警", "PT-205"]]。\n段落：'</span> + passage)
+
+<span class="k">def</span> <span class="f">ner</span>(query):
+    <span class="k">return</span> <span class="f">ask_json</span>(<span class="s">'列出問題中的實體（告警代碼、機組、批號、零件、缺陷），只輸出 JSON 字串陣列。\n問題：'</span> + query)
+
+<span class="k">def</span> <span class="f">vec</span>(s):             <span class="c"># 代替嵌入模型：英數字詞 + 中文二字詞</span>
+    s = s.<span class="f">upper</span>()
+    <span class="k">return</span> <span class="f">Counter</span>([s[i:i + <span class="s">2</span>] <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="f">len</span>(s) - <span class="s">1</span>)] <span class="k">or</span> [s])
+
+<span class="k">def</span> <span class="f">cos</span>(a, b):
+    dot = <span class="f">sum</span>(a[k] * b[k] <span class="k">for</span> k <span class="k">in</span> a)
+    <span class="k">return</span> dot / math.<span class="f">sqrt</span>(<span class="f">sum</span>(v * v <span class="k">for</span> v <span class="k">in</span> a.<span class="f">values</span>()) * <span class="f">sum</span>(v * v <span class="k">for</span> v <span class="k">in</span> b.<span class="f">values</span>()))
+
+<span class="c"># ---- 離線：OpenIE → 建圖 → 同義邊 ----</span>
+G, found_in = nx.<span class="f">Graph</span>(), <span class="f">defaultdict</span>(<span class="f">set</span>)       <span class="c"># found_in：節點出自哪幾段</span>
+<span class="k">for</span> pi, doc <span class="k">in</span> <span class="f">enumerate</span>(DOCS):
+    <span class="k">for</span> h, r, t <span class="k">in</span> <span class="f">openie</span>(doc):
+        G.<span class="f">add_edge</span>(h, t, rel=r)
+        found_in[h].<span class="f">add</span>(pi); found_in[t].<span class="f">add</span>(pi)
+nodes = <span class="f">list</span>(G.nodes)
+<span class="k">for</span> i, a <span class="k">in</span> <span class="f">enumerate</span>(nodes):
+    <span class="k">for</span> b <span class="k">in</span> nodes[i + <span class="s">1</span>:]:
+        <span class="k">if not</span> G.<span class="f">has_edge</span>(a, b) <span class="k">and</span> <span class="f">cos</span>(<span class="f">vec</span>(a), <span class="f">vec</span>(b)) &gt;= TAU:
+            G.<span class="f">add_edge</span>(a, b, rel=<span class="s">"同義"</span>)
+
+<span class="c"># ---- 線上：NER → 連到節點 → 特異性加權 → PPR → 加回段落 ----</span>
+<span class="k">def</span> <span class="f">retrieve</span>(query, k=<span class="s">4</span>):
+    seeds = {}
+    <span class="k">for</span> ent <span class="k">in</span> <span class="f">ner</span>(query):
+        node = <span class="f">max</span>(nodes, key=<span class="k">lambda</span> n: <span class="f">cos</span>(<span class="f">vec</span>(ent), <span class="f">vec</span>(n)))
+        seeds[node] = seeds.<span class="f">get</span>(node, <span class="s">0</span>) + <span class="s">1</span> / <span class="f">len</span>(found_in[node])   <span class="c"># 節點特異性</span>
+    pr = nx.<span class="f">pagerank</span>(G, alpha=<span class="s">0.5</span>, personalization=seeds)
+    score = [<span class="f">sum</span>(pr[n] <span class="k">for</span> n <span class="k">in</span> nodes <span class="k">if</span> pi <span class="k">in</span> found_in[n]) <span class="k">for</span> pi <span class="k">in</span> <span class="f">range</span>(<span class="f">len</span>(DOCS))]
+    <span class="k">return</span> <span class="f">sorted</span>(<span class="f">range</span>(<span class="f">len</span>(DOCS)), key=<span class="k">lambda</span> i: -score[i])[:k]
+
+q = <span class="s">"WTG-05 報 PT-205，拆檢發現煞車線圈絕緣不良；同一批線圈還裝在哪些風機？"</span>
+ctx = <span class="s">"\n"</span>.<span class="f">join</span>(DOCS[i] <span class="k">for</span> i <span class="k">in</span> <span class="f">retrieve</span>(q))
+ans = client.messages.<span class="f">create</span>(model=MODEL, max_tokens=<span class="s">300</span>, messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>,
+    <span class="s">"content"</span>: <span class="s">f"只根據下列資料回答，並註明依據的工單編號。\n{ctx}\n\n問題：{q}"</span>}])
+<span class="f">print</span>(ans.content[<span class="s">0</span>].text)</code></pre>
+  <div class="prose"><p>實務上要把每段抽出的三元組存下來人工抽查：批號寫成「B-24」「B24 批」會變成不同節點，告警代碼、料號、機組編號最好先正規化（大小寫、全半形、連字號）再建圖。官方實作見 <a href="https://github.com/OSU-NLP-Group/HippoRAG">OSU-NLP-Group/HippoRAG</a>。</p></div>
+
+  <h2>⚖️ 與前面課程的比較</h2>
+  <table class="cmp">
+    <tr><th></th><th>一次向量 / BM25 檢索（第 003、004 堂）</th><th>IRCoT 多跳（第 034 堂）</th><th>GraphRAG（第 017 堂）</th><th>HippoRAG</th></tr>
+    <tr><th>怎麼找第二跳</th><td>找不到，只看與問題的相似度</td><td>邊推理邊檢索，用上一句推理當下一輪查詢</td><td>社群摘要回答全局問題，不專攻多跳</td><td>PPR 沿著實體關聯擴散，一次完成</td></tr>
+    <tr><th>線上 LLM 呼叫</th><td>0 次（檢索本身）</td><td>每一跳 1 次以上</td><td>依查詢模式而定，全局查詢要讀多份摘要</td><td>1 次（查詢 NER）</td></tr>
+    <tr><th>建索引成本</th><td>最低，只要嵌入</td><td>同一般檢索</td><td>高：抽實體關係 + 社群偵測 + 逐社群摘要</td><td>中高：逐段 OpenIE，不需要社群摘要</td></tr>
+    <tr><th>擅長的問題</th><td>單跳、字面或語意相近</td><td>需要逐步推理的多跳</td><td>「整份手冊有哪些主題」這類全局問題</td><td>答案藏在實體關聯裡的多跳：同批號、同料號、同機組</td></tr>
+    <tr><th>主要風險</th><td>漏掉字面不像的證據</td><td>延遲高、前一步錯會傳遞</td><td>索引貴、更新麻煩</td><td>抽取或實體連結錯誤、問題沒有明確實體時起點太弱</td></tr>
+  </table>
+
+  <h2>⚠️ HippoRAG 常見的坑 / 何時不該用</h2>
+  <div class="prose">
+    <ul>
+      <li><b>抽取錯了，起點就錯了</b>：NER 漏抓問題裡的關鍵實體、OpenIE 漏抽「B24」這種批號，PPR 就沒有路可走。告警代碼、料號、批號先正規化，並抽查三元組品質。</li>
+      <li><b>同義門檻太低會亂連</b>：互動範例把 τ 調到 0.5 以下，「WTG-05」和「WTG-12」、各張工單編號都被當成同義而連邊，分數經由這些假邊流到無關的工單。編號類節點只是字面相似，不能當同義詞。</li>
+      <li><b>高頻節點吸走分數</b>：PT-205 出現在統計、工單、手冊多段裡。關掉節點特異性，它和罕見的「絕緣不良」一樣重，含 PT-205 的工單就擠掉第二跳的證據。</li>
+      <li><b>問題沒有明確實體</b>：「最近為什麼常停機」這類問題抽不出好的起點；論文也指出以實體為中心會丟失語境線索。這類問題搭配向量檢索，或參考 HippoRAG 2 直接用查詢比對三元組、並把段落放進圖。</li>
+      <li><b>單跳問題不划算</b>：切到「PT-203 過溫」可以看到 BM25 已經排對，多建一張圖只增加成本；先用評估集（第 021 堂）確認多跳問題的比例。</li>
+      <li><b>圖上連得到不代表事實成立</b>：PPR 只是排序，WTG-08 的工單也提到換線圈，但批號是 B19。回答仍要附上工單編號讓人查證（第 025 堂）。</li>
+    </ul>
+    <div class="callout warn">風場、機型、手冊內容、告警代碼、工單、批號、料號與數據皆為虛構，實際作業以原廠手冊與現場規範為準。互動範例的三元組與查詢實體為預先標註的示意，不是真實 LLM 輸出。</div>
+    <p class="muted" style="font-size:13px">延伸閱讀：Gutiérrez 等人，<a href="https://arxiv.org/abs/2405.14831">HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models</a>（NeurIPS 2024，arXiv 2405.14831）；Gutiérrez 等人，<a href="https://arxiv.org/abs/2502.14802">From RAG to Memory: Non-Parametric Continual Learning for Large Language Models</a>（HippoRAG 2，ICML 2025，arXiv 2502.14802）；官方程式碼 <a href="https://github.com/OSU-NLP-Group/HippoRAG">OSU-NLP-Group/HippoRAG</a>。</p>
+  </div>
+
+  <h2>📝 小測驗</h2>
+  <div class="quiz card" data-answer="1">
+    <p><b>HippoRAG 查詢時，個人化 PageRank 從哪裡出發？</b></p>
+    <button class="opt">A. 從向量檢索分數最高的那一段段落</button>
+    <button class="opt">B. 從問題裡抽出的實體所連到的圖譜節點，權重再乘上節點特異性</button>
+    <button class="opt">C. 從圖上連線最多的節點，因為它最重要</button>
+    <div class="why">LLM 先從問題抽出實體（NER），各自連到向量最相似的節點當起點；起點權重乘上 s = 1 / 出現段數。連線最多、到處出現的節點反而會被調低權重。</div>
+  </div>
+  <div class="quiz card" data-answer="2">
+    <p><b>在互動範例中，為什麼 WO-0388、WO-0471 兩張工單和問題字面幾乎不像，HippoRAG 仍把它們排進前 5？</b></p>
+    <button class="opt">A. 因為它們的段落最短，BM25 給了加分</button>
+    <button class="opt">B. 因為 LLM 讀過全部工單後直接挑出它們</button>
+    <button class="opt">C. 因為兩個起點（WTG-05、絕緣不良）都連到 B24，PPR 機率在 B24 匯集，而這兩段都包含 B24</button>
+    <div class="why">段落分數是段落內節點機率的加總。B24 是兩個起點共同的鄰居，拿到高機率；包含 B24 的工單因此浮上來，不需要第二輪檢索。</div>
+  </div>
+
+  <nav class="pager" data-slug="hipporag"></nav>
+</main>
+
+<footer><div class="wrap">RAG 動畫教室 · 每天一堂，用動畫看懂一種 RAG 技術 · <a href="https://github.com/dofliu/ragTutor">GitHub</a><br>國立勤益科技大學 智慧自動化工程系 劉瑞弘老師研究室</div></footer>
+<script>
+RagTutor.player({ el:'#p1', interval:8000, steps:[
+  { title:'一次檢索的問題', text:'技師問 WTG-05 那批有瑕疵的線圈<b>還裝在哪些風機</b>。BM25 前 5 名都是 WTG-05、PT-205 相關段落；真正的答案在 <b>WO-0388、WO-0471</b>，它們只和問題共用一個要先讀到才知道的批號 <b>B24</b>。' },
+  { title:'建索引：OpenIE', text:'建索引時請 LLM 把每段抽成<b>知識三元組</b>，例如 (WTG-05, 拆下批號, B24)、(WTG-12, 安裝批號, B24)。三段工單都出現 B24，建圖時會合併成<b>同一個節點</b>。' },
+  { title:'建圖與同義邊', text:'名詞片語當<b>節點</b>、關係當<b>邊</b>；名稱向量相似度超過門檻 <b>τ</b> 的節點再加<b>同義邊</b>（如「煞車線圈」與「旋角煞車線圈」）。同時記下每個節點出自哪幾段。' },
+  { title:'查詢實體當起點', text:'查詢時 LLM 抽出「WTG-05」「PT-205」「絕緣不良」，連到最相似的節點當起點。權重乘上<b>節點特異性 s = 1 / 出現段數</b>：PT-205 出現在 5 段，權重最低。' },
+  { title:'個人化 PageRank', text:'隨機漫步每步有 <b>0.5</b> 的機率回到起點，其餘沿邊走。兩個起點都連到 <b>B24</b>，機率在這個<b>橋接節點</b>匯集，再流向 WTG-12、WTG-31。' },
+  { title:'加回段落', text:'段落分數 = 段落內<b>節點機率的加總</b>。WO-0388、WO-0471 因包含 B24 升到<b>第 3、4 名</b>；一次 PPR 就完成兩跳，不用第二輪 LLM 呼叫。' },
+  { title:'出處與限制', text:'HippoRAG（<b>NeurIPS 2024</b>）在多跳問答最多提升約 20%，單步檢索與多輪 IRCoT 相當或更好，線上<b>便宜 10–30 倍、快 6–13 倍</b>。代價是建索引要逐段 OpenIE，抽錯就會走錯。' },
+  { title:'結果', text:'一次檢索就拿到「WTG-05 拆下 B24」與「WTG-12、WTG-31 裝了 B24」兩跳證據，LLM 能回答<b>同批還裝在 WTG-12、WTG-31</b>，並附上工單編號。' }
+]});
+
+(function(){
+  const { rt } = RagTutor;
+  const $ = s => document.querySelector(s);
+  const esc = RagTutor.escapeHtml;
+  /* tr：預先抽好的三元組（模擬 LLM OpenIE）；gold：該問題需要的段落 */
+  const DOCS = [
+    { n:'手冊 PT-205', t:'PT-205 旋角馬達煞車異常：馬達煞車無法正常釋放或吸合。常見原因為煞車線圈老化或釋放間隙過大，備品料號 PT-BRK-07。', tr:[['PT-205','屬於','旋角馬達'],['PT-205','可能原因','煞車線圈'],['煞車線圈','料號','PT-BRK-07']] },
+    { n:'工單 WO-2026-0512', t:'工單 WO-2026-0512：WTG-05 報 PT-205，拆檢發現煞車線圈絕緣不良，已換上新品；拆下的舊線圈批號 B24。', tr:[['WO-2026-0512','機組','WTG-05'],['WTG-05','告警','PT-205'],['WTG-05','拆下批號','B24'],['B24','缺陷','絕緣不良']] },
+    { n:'工單 WO-2026-0388', t:'工單 WO-2026-0388：WTG-12 第 2 支葉片更換線圈，安裝批號 B24，完工後功能測試正常。', tr:[['WO-2026-0388','機組','WTG-12'],['WTG-12','安裝批號','B24']] },
+    { n:'工單 WO-2026-0471', t:'工單 WO-2026-0471：WTG-31 例行保養時更換線圈，新品批號 B24。', tr:[['WO-2026-0471','機組','WTG-31'],['WTG-31','安裝批號','B24']] },
+    { n:'工單 WO-2026-0402', t:'工單 WO-2026-0402：WTG-08 更換線圈，安裝批號 B19。', tr:[['WO-2026-0402','機組','WTG-08'],['WTG-08','安裝批號','B19']] },
+    { n:'技術通報 TB-2026-04', t:'技術通報 TB-2026-04：線圈批號 B19 經複驗合格，無需更換。', tr:[['TB-2026-04','針對','B19'],['B19','狀態','複驗合格']] },
+    { n:'工單 WO-2026-0377', t:'工單 WO-2026-0377：WTG-05 報 PT-205 煞車異常，清潔煞車並調整釋放間隙後復歸。', tr:[['WO-2026-0377','機組','WTG-05'],['WTG-05','告警','PT-205'],['PT-205','處置','釋放間隙']] },
+    { n:'工單 WO-2026-0290', t:'工單 WO-2026-0290：WTG-19 報 PT-205 煞車異常，調整釋放間隙後復歸。', tr:[['WO-2026-0290','機組','WTG-19'],['WTG-19','告警','PT-205'],['PT-205','處置','釋放間隙']] },
+    { n:'告警統計', t:'PT-205 旋角馬達煞車異常告警統計：全場去年各機組告警次數彙整，供年度報告使用。', tr:[['PT-205','彙整於','年度報告']] },
+    { n:'手冊 煞車保養', t:'旋角馬達煞車年度保養：量測煞車線圈電阻與絕緣，檢查釋放間隙與來令片磨耗，異常時更換。', tr:[['旋角馬達','保養項目','煞車線圈'],['煞車線圈','量測','線圈絕緣'],['旋角馬達','檢查','釋放間隙']] },
+    { n:'手冊 PT-203', t:'PT-203 旋角馬達過溫：檢查馬達冷卻風扇、溫度感測器與旋角負載。', tr:[['PT-203','屬於','旋角馬達'],['PT-203','檢查','冷卻風扇']] },
+    { n:'工安 LOTO', t:'進入輪轂處理旋角馬達或煞車前，須執行上鎖掛牌（LOTO）並插入轉子鎖定銷。', tr:[['旋角馬達','安全措施','LOTO'],['LOTO','搭配','轉子鎖定銷']] },
+    { n:'備品料號表', t:'備品料號表：PT-BRK-07 旋角煞車線圈，庫存 6 組，存放於港區倉庫。', tr:[['PT-BRK-07','品名','旋角煞車線圈'],['PT-BRK-07','存放','港區倉庫']] }
+  ];
+  const QS = [
+    { q:'WTG-05 報 PT-205，拆檢發現煞車線圈絕緣不良；同一批線圈還裝在哪些風機？', ents:['WTG-05','PT-205','絕緣不良'], gold:[1,2,3],
+      hop2:[2,3], ok:'同批 B24 還裝在 <b>WTG-12</b>（WO-2026-0388）與 <b>WTG-31</b>（WO-2026-0471）。WTG-08 裝的是 B19，不同批。' },
+    { q:'PT-203 旋角馬達過溫要檢查什麼？', ents:['PT-203','旋角馬達'], gold:[10], hop2:[],
+      ok:'檢查馬達冷卻風扇、溫度感測器與旋角負載（手冊 PT-203）。這是單跳問題，一次檢索就夠。' }
+  ];
+  const IDX = rt.buildIndex(DOCS.map(d => ({ text:d.t })));
+  let qi = 0, spec = true, walk = true;
+  const vec = s => rt.tf(rt.tokenize(s));
+
+  function build(tau){
+    const nodes = [], id = new Map(), found = [], E = new Map();
+    const add = n => { if(!id.has(n)){ id.set(n, nodes.length); nodes.push(n); found.push(new Set()); } return id.get(n); };
+    const key = (a, b) => a < b ? a + ',' + b : b + ',' + a;
+    DOCS.forEach((d, pi) => d.tr.forEach(([h, , t]) => { const a = add(h), b = add(t); found[a].add(pi); found[b].add(pi); E.set(key(a, b), { a, b, syn:false }); }));
+    const V = nodes.map(vec), syn = [];
+    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+      if(E.has(key(i, j))) continue;
+      const c = rt.cosine(V[i], V[j]);
+      if(c >= tau - 1e-9){ E.set(key(i, j), { a:i, b:j, syn:true }); syn.push([nodes[i], nodes[j], c]); }
+    }
+    const adj = nodes.map(() => []);
+    E.forEach(e => { adj[e.a].push(e.b); adj[e.b].push(e.a); });
+    return { nodes, found, V, adj, syn };
+  }
+  /* 個人化 PageRank：p = r·seed + (1−r)·（沿邊平均分配） */
+  function ppr(G, seed, r){
+    let p = seed.slice();
+    for(let it=0; it<80; it++){
+      const q = seed.map(s => r * s);
+      p.forEach((v, i) => { const nb = G.adj[i]; if(!nb.length){ q[i] += (1 - r) * v; return; } nb.forEach(j => q[j] += (1 - r) * v / nb.length); });
+      p = q;
+    }
+    return p;
+  }
+  function hippo(Q, tau, r){
+    const G = build(tau), seed = new Array(G.nodes.length).fill(0), links = [];
+    Q.ents.forEach(e => {
+      const v = vec(e); let best = -1, bi = 0;
+      G.V.forEach((u, i) => { const c = rt.cosine(v, u); if(c > best){ best = c; bi = i; } });
+      const s = 1 / G.found[bi].size;
+      seed[bi] += spec ? s : 1;
+      links.push({ e, node:G.nodes[bi], sim:best, n:G.found[bi].size, s });
+    });
+    const tot = seed.reduce((a, b) => a + b, 0); seed.forEach((v, i) => seed[i] = v / tot);
+    const p = walk ? ppr(G, seed, r) : seed;
+    const score = DOCS.map((_, pi) => G.nodes.reduce((a, _n, i) => a + (G.found[i].has(pi) ? p[i] : 0), 0));
+    const rank = DOCS.map((_, i) => i).sort((a, b) => score[b] - score[a] || a - b);
+    const topNodes = G.nodes.map((n, i) => ({ n, p:p[i] })).sort((a, b) => b.p - a.p).slice(0, 8);
+    return { G, links, score, rank, topNodes };
+  }
+  const row = (i, rank, Q, extra) => {
+    const g = Q.gold.includes(i);
+    return '<div style="font-size:12.5px;padding:2px 0"><b>' + rank + '.</b> <span style="color:var(--' + (g ? 'good' : 'muted') + ');font-weight:700">' + (g ? '✓ ' : '') + esc(DOCS[i].n) + '</span>' + (extra || '') +
+      '<div class="muted" style="font-size:12px">' + rt.highlight(DOCS[i].t, Q.q) + '</div></div>';
+  };
+  function verdict(top, Q){
+    const got = Q.gold.filter(i => top.includes(i)).length;
+    const full = got === Q.gold.length;
+    return { got, full, html:'需要的段落進前 5：<b style="color:var(--' + (full ? 'good' : 'bad') + ')">' + got + ' / ' + Q.gold.length + '</b>' +
+      '<br>' + (full ? '可回答：' + Q.ok : '<b style="color:var(--bad)">缺證據：' + Q.gold.filter(i => !top.includes(i)).map(i => esc(DOCS[i].n)).join('、') + ' 不在前 5，LLM 答不完整。</b>') };
+  }
+  function run(){
+    const Q = QS[qi], tau = +$('#tau').value, r = +$('#restart').value;
+    $('#qtext').textContent = Q.q; $('#tv').textContent = tau.toFixed(2); $('#rv').textContent = r.toFixed(2);
+    const bm = rt.searchBM25(IDX, Q.q, DOCS.length).map(h => h.i);
+    const bmTop = bm.slice(0, 5), vb = verdict(bmTop, Q);
+    const A = '<div class="hit ' + (vb.full ? 'top' : 'low') + '"><div class="meta"><span>A. BM25 一次檢索（前 5）</span><span>' + vb.got + ' / ' + Q.gold.length + '</span></div>' +
+      bmTop.map((i, k) => row(i, k + 1, Q)).join('') + '<div style="font-size:12.5px;margin-top:6px">' + vb.html + '</div></div>';
+    const h = hippo(Q, tau, r), hTop = h.rank.slice(0, 5), vh = verdict(hTop, Q);
+    const maxS = Math.max(...h.score) || 1, maxP = h.topNodes[0].p || 1;
+    const linkHtml = h.links.map(l => '「' + esc(l.e) + '」→ 節點 <b>' + esc(l.node) + '</b>（相似度 ' + l.sim.toFixed(2) + '，出現 ' + l.n + ' 段，s = 1/' + l.n + (spec ? '' : '，未使用') + '）').join('<br>');
+    const nodeHtml = h.topNodes.map(x => '<div style="display:grid;grid-template-columns:7.5em 1fr 3.2em;gap:6px;align-items:center;font-size:12px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.n) + '</span>' +
+      '<div class="score-bar" style="height:6px;background:var(--soft);border-radius:3px"><b style="display:block;height:100%;width:' + (x.p / maxP * 100).toFixed(1) + '%;background:var(--accent);border-radius:3px"></b></div><span class="muted">' + x.p.toFixed(3) + '</span></div>').join('');
+    const synShow = h.G.syn.slice(0, 6).map(s => esc(s[0]) + ' ~ ' + esc(s[1]) + '（' + s[2].toFixed(2) + '）').join('、');
+    const B = '<div class="hit ' + (vh.full ? 'top' : 'low') + '"><div class="meta"><span>B. HippoRAG：' + (walk ? '圖譜 + PPR' : '只用查詢節點（不擴散）') + '（前 5）</span><span>' + vh.got + ' / ' + Q.gold.length + '</span></div>' +
+      hTop.map((i, k) => {
+        const up = bm.indexOf(i) - k;
+        return row(i, k + 1, Q, ' <span class="muted">分數 ' + h.score[i].toFixed(3) + '</span>' + (up > 0 ? ' <span style="color:var(--good)">↑' + up + '（BM25 第 ' + (bm.indexOf(i) + 1) + ' 名）</span>' : ''));
+      }).join('') +
+      '<div style="font-size:12.5px;margin-top:6px">' + vh.html + '</div>' +
+      '<details style="margin-top:6px;font-size:12.5px" open><summary>起點與 PPR 機率最高的節點</summary><div class="muted" style="margin:4px 0;line-height:1.7">' + linkHtml + '</div>' + nodeHtml + '</details>' +
+      '<div class="muted" style="font-size:12.5px;margin-top:6px">圖：' + h.G.nodes.length + ' 個節點；同義邊 <b style="color:var(--' + (h.G.syn.length > 3 ? 'bad' : 'muted') + ')">' + h.G.syn.length + '</b> 條' + (synShow ? '：' + synShow + (h.G.syn.length > 6 ? '……' : '') : '') +
+      (h.G.syn.length > 3 ? '<br><b style="color:var(--bad)">門檻太低：編號只是字面相似也被連成同義，分數會沿著假邊亂流。</b>' : '') + '</div></div>';
+    $('#out').innerHTML = A + B;
+    window.__demo.last = { bm:bmTop.map(i => DOCS[i].n), hippo:hTop.map(i => DOCS[i].n), gotBM:vb.got, gotH:vh.got, syn:h.G.syn.length,
+      score:hTop.map(i => +h.score[i].toFixed(3)), nodes:h.topNodes.map(x => x.n + ':' + x.p.toFixed(3)) };
+  }
+  window.__demo = { run };
+  ['#tau', '#restart'].forEach(s => $(s).addEventListener('input', run));
+  document.querySelectorAll('#qs button').forEach(b => b.addEventListener('click', () => {
+    qi = +b.dataset.q; document.querySelectorAll('#qs button').forEach(x => x.classList.toggle('on', x === b)); run();
+  }));
+  [['#spec', v => spec = v === '1'], ['#walk', v => walk = v === '1']].forEach(([id, set]) =>
+    document.querySelectorAll(id + ' button').forEach(b => b.addEventListener('click', () => {
+      set(b.dataset.v); document.querySelectorAll(id + ' button').forEach(x => x.classList.toggle('on', x === b)); run();
+    })));
+  run();
+})();
+</script>
+</body>
+</html>
