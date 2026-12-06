@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chain-of-Note：先替每段檢索結果寫閱讀筆記，再回答｜RAG 動畫教室</title>
+<meta name="description" content="用動畫與互動範例認識 Chain-of-Note：模型先逐段寫閱讀筆記，判斷每段檢索結果是直接回答、提供背景還是無關，再依筆記作答；全部無關時回答「手冊未載明」。">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/lesson.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span>RAG <b>動畫教室</b></span></a>
+  <nav><a href="../index.html#lessons">所有課程</a><a href="../index.html#roadmap">路線圖</a><button class="theme-btn" type="button">◐ 主題</button></nav>
+</div></header>
+
+<main class="wrap">
+  <p style="margin-top:28px"><span class="tag">第 043 堂</span><span class="tag lv2">進階</span><span class="tag">約 14 分鐘</span></p>
+  <h1>Chain-of-Note：先替每段檢索結果寫閱讀筆記，再回答</h1>
+
+  <p class="lead">檢索回來的 5 段裡，常混著舊機型手冊、代碼相近但講別件事的段落。一般 RAG 把它們全部串進上下文，模型很容易照抄不適用的步驟；查不到答案時，也會硬湊一個看似合理的說法。<b>Chain-of-Note（CoN，筆記鏈）</b>讓模型先<b>逐段寫閱讀筆記</b>，判斷每一段是「直接回答」、「提供背景」還是「無關」，再依筆記作答；每一段都沒用時，就誠實回答「不知道」。</p>
+
+  <h2>🎬 動畫：先寫筆記，再下結論</h2>
+  <div class="player" id="p1"><div class="stage">
+<svg viewBox="0 0 920 430" role="img" aria-label="Chain-of-Note 動畫：被雜訊帶偏；先寫筆記再回答；逐段筆記；三種筆記；依筆記作答；全部無關時拒答；出處與代價；結果"><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--bad)" data-from="0" data-to="0">① 沒有筆記：模型把五段一股腦讀完，被舊手冊帶偏</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--query)" data-from="1" data-to="1">② 想法：先替每一段寫閱讀筆記，再回答</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--doc)" data-from="2" data-to="2">③ 逐段筆記：機型、告警代碼、有沒有回答問題</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--vec)" data-from="3" data-to="3">④ 三種筆記：直接回答、提供背景、無關</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--good)" data-from="4" data-to="4">⑤ 依筆記作答：只採用相關段，附上出處</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--warn)" data-from="5" data-to="5">⑥ 全部無關時：誠實回答「手冊未載明」</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--accent)" data-from="6" data-to="6">⑦ 出處、數字與代價</text><text x="30" y="96" font-size="12.5" font-weight="700" style="fill:var(--good)" data-from="7">⑧ 結果：雜訊段落不再混進答案</text><rect x="8" y="76" width="904" height="344" rx="14" style="fill:none;stroke:var(--line);stroke-dasharray:4 5"/><g data-from="0" data-to="0"><rect x="24" y="106" width="868" height="34" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="458.0" y="127.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">技師：OW-8 的 WTG-17 出現 PT-230 旋角備援電源測試失敗，第一步怎麼處置？</text><path d="M458 140 L458 156" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><text x="24" y="174" font-size="12" font-weight="700" style="fill:var(--muted)">檢索前 5 段（BM25），直接全部串進上下文</text><rect x="24" y="184" width="164" height="46" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="106.0" y="202.7" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">1. OW-8 手冊 4.6</text><text x="106.0" y="219.2" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">PT-230 處置</text><rect x="200" y="184" width="164" height="46" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="282.0" y="202.7" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">2. OW-6 舊手冊</text><text x="282.0" y="219.2" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">PT-230 處置</text><rect x="376" y="184" width="164" height="46" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="458.0" y="202.7" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">3. OW-8</text><text x="458.0" y="219.2" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">PT-203 馬達過溫</text><rect x="552" y="184" width="164" height="46" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="634.0" y="202.7" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">4. OW-8</text><text x="634.0" y="219.2" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">輪轂作業 LOTO</text><rect x="728" y="184" width="164" height="46" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="810.0" y="202.7" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">5. OW-8</text><text x="810.0" y="219.2" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">PT-205 煞車異常</text><path d="M458 230 L458 250" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="24" y="250" width="868" height="40" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="458.0" y="274.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">模型：「先更換備援電源充電器，再重跑 PT-230 測試。」← 照抄了 OW-6 舊手冊的步驟</text><text x="24" y="322" font-size="12" font-weight="700" style="fill:var(--bad)">舊機型手冊和目前機型講的是同一個告警代碼，關鍵字重疊很多，也被 BM25 排進前幾名。</text><text x="24" y="350" font-size="12" font-weight="700" style="fill:var(--bad)">模型沒有逐段判斷「這段適不適用」，就把不適用的步驟寫進答案。</text><text x="24" y="392" font-size="11.5" class="t-muted">範例為虛構；段落與答案為示意。</text></g><g data-from="1" data-to="1"><rect x="24" y="110" width="250" height="60" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="149.0" y="135.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">檢索 top-k</text><text x="149.0" y="152.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">（照常，不必改）</text><path d="M274 140 L330 140" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="330" y="110" width="260" height="60" rx="4" style="fill:var(--panel);stroke:var(--accent);stroke-width:1.6"/><text x="460.0" y="135.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--accent)">替每段寫閱讀筆記</text><text x="460.0" y="152.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--accent)">（reading notes）</text><path d="M590 140 L642 140" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="642" y="110" width="250" height="60" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="767.0" y="135.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">依筆記整合出答案</text><text x="767.0" y="152.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">或回答「不知道」</text><text x="24" y="214" font-size="12" font-weight="700" style="fill:var(--query)">Chain-of-Note（CoN）不改檢索器，改的是「讀」的方式：模型先逐段寫筆記，判斷這段跟問題的關係。</text><text x="24" y="242" font-size="12" font-weight="700" style="fill:var(--query)">筆記寫完才下結論，所以雜訊段落會在筆記階段被標成「無關」，不會直接進入答案。</text><text x="24" y="270" font-size="12" font-weight="700" style="fill:var(--query)">檢索全部落空時，筆記會顯示每一段都沒用，模型就該回答「不知道」，而不是硬湊。</text><text x="24" y="392" font-size="11.5" class="t-muted">Yu 等人，Chain-of-Note，EMNLP 2024（arXiv 2311.09210）。</text></g><g data-from="2" data-to="2"><rect x="24" y="108" width="210" height="38" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="129.0" y="131.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">1. OW-8 4.6 PT-230</text><path d="M234 127 L256 127" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="256" y="108" width="636" height="38" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="574.0" y="131.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--good)">筆記：OW-8、PT-230 都對；寫了停機、順槳、量電池組電壓 → 直接回答</text><rect x="24" y="156" width="210" height="38" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="129.0" y="179.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">2. OW-6 舊手冊</text><path d="M234 175 L256 175" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="256" y="156" width="636" height="38" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="574.0" y="179.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bad)">筆記：告警代碼相同，但機型是 OW-6，步驟不適用於 OW-8 → 無關</text><rect x="24" y="204" width="210" height="38" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="129.0" y="227.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">3. PT-203</text><path d="M234 223 L256 223" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="256" y="204" width="636" height="38" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="574.0" y="227.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bad)">筆記：講的是旋角馬達過溫，不是備援電源 → 無關</text><rect x="24" y="252" width="210" height="38" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="129.0" y="275.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">4. 輪轂 LOTO</text><path d="M234 271 L256 271" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="256" y="252" width="636" height="38" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="574.0" y="275.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">筆記：沒講 PT-230，但進輪轂量測前須上鎖掛牌 → 提供背景</text><rect x="24" y="300" width="210" height="38" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="129.0" y="323.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">5. PT-205</text><path d="M234 319 L256 319" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="256" y="300" width="636" height="38" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="574.0" y="323.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bad)">筆記：旋角馬達煞車異常，與備援電源無關 → 無關</text><text x="24" y="370" font-size="12" font-weight="700" style="fill:var(--doc)">筆記不是摘要：重點在「這段跟問題是什麼關係」，機型與告警代碼不符就直接排除。</text></g><g data-from="3" data-to="3"><rect x="24" y="110" width="280" height="96" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="164.0" y="145.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">(a) 直接回答</text><text x="164.0" y="162.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">段落裡就有答案</text><text x="164.0" y="179.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">→ 依這段作答</text><rect x="320" y="110" width="280" height="96" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="460.0" y="145.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">(b) 提供背景</text><text x="460.0" y="162.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">沒直接回答但有用的脈絡</text><text x="460.0" y="179.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">→ 結合模型知識推論</text><rect x="616" y="110" width="276" height="96" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="754.0" y="145.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">(c) 無關</text><text x="754.0" y="162.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">段落都沒用、模型也不知道</text><text x="754.0" y="179.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">→ 回答「不知道」</text><text x="24" y="250" font-size="12" font-weight="700" style="fill:var(--vec)">論文把筆記分成這三種情況，模型讀完所有筆記後才決定答案從哪裡來。</text><text x="24" y="278" font-size="12" font-weight="700" style="fill:var(--vec)">在運維情境，(b) 要特別小心：模型自己的知識不等於手冊，推論出的步驟必須標明並請人覆核。</text><text x="24" y="392" font-size="11.5" class="t-muted">三種筆記類型依論文描述；運維情境的處理建議為本課補充。</text></g><g data-from="4" data-to="4"><rect x="24" y="108" width="200" height="30" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="124.0" y="127.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--good)">筆記 1：直接回答</text><rect x="24" y="146" width="200" height="30" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="124.0" y="165.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">筆記 4：提供背景</text><rect x="24" y="184" width="200" height="30" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="124.0" y="203.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bad)">筆記 2、3、5：無關</text><path d="M224 123 L300 160" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><path d="M224 161 L300 160" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="300" y="108" width="592" height="106" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="596.0" y="148.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">答案：先將風機停機並順槳，再量測三軸備援電池組電壓，</text><text x="596.0" y="165.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">低於下限就更換電池組後重跑 PT-230 測試〔段 1〕。</text><text x="596.0" y="182.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">進入輪轂量測前須執行上鎖掛牌（LOTO）〔段 4〕。</text><text x="24" y="262" font-size="12" font-weight="700" style="fill:var(--good)">無關的三段在筆記階段就被排除，答案只引用段 1 與段 4，並標出處（第 025 堂）。</text><text x="24" y="290" font-size="12" font-weight="700" style="fill:var(--good)">筆記本身也是一份可檢查的推理紀錄：值班人員看得到模型為什麼不用 OW-6 那一段。</text><text x="24" y="392" font-size="11.5" class="t-muted">答案內容為虛構示意。</text></g><g data-from="5" data-to="5"><rect x="24" y="106" width="868" height="34" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="458.0" y="127.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">技師：OW-8 旋角備援電池組報廢後，要怎麼回收處理？</text><path d="M458 140 L458 156" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="24" y="156" width="208" height="50" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="128.0" y="176.7" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">1. 4.7 電池更換週期</text><text x="128.0" y="193.2" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">沒講回收 → 背景</text><rect x="244" y="156" width="208" height="50" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="348.0" y="176.7" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bad)">2. 4.6 PT-230 處置</text><text x="348.0" y="193.2" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bad)">沒講回收 → 無關</text><rect x="464" y="156" width="208" height="50" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="568.0" y="176.7" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bad)">3. OW-6 電池規格</text><text x="568.0" y="193.2" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bad)">機型不符 → 無關</text><rect x="684" y="156" width="208" height="50" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="788.0" y="176.7" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bad)">4. 輪轂 LOTO</text><text x="788.0" y="193.2" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--bad)">沒講回收 → 無關</text><path d="M458 206 L458 226" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="158" y="226" width="600" height="40" rx="4" style="fill:var(--panel);stroke:var(--warn);stroke-width:1.6"/><text x="458.0" y="250.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--warn)">答案：《OW-8 運維手冊》未載明回收流程，請洽環安或備品管理窗口。</text><text x="24" y="306" font-size="12" font-weight="700" style="fill:var(--warn)">一般 RAG 很可能把「更換週期」那段改寫成看似合理的回收步驟（幻覺）。</text><text x="24" y="334" font-size="12" font-weight="700" style="fill:var(--warn)">CoN 讀完筆記發現沒有任何一段直接回答，就說「不知道」，這叫做拒答（rejection）。</text><text x="24" y="392" font-size="11.5" class="t-muted">問題與段落為虛構。</text></g><g data-from="6" data-to="6"><rect x="24" y="108" width="430" height="74" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="239.0" y="132.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">訓練：從 NQ 抽 1 萬題，</text><text x="239.0" y="149.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">用 GPT-4 依三種類型產生筆記，</text><text x="239.0" y="166.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">微調 LLaMa-2 7B</text><rect x="470" y="108" width="422" height="74" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="681.0" y="132.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">檢索段落全是雜訊時：EM 平均 +7.9</text><text x="681.0" y="149.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">RealTimeQA 新問題拒答率</text><text x="681.0" y="166.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">6.1% → 13.0%</text><rect x="24" y="198" width="430" height="74" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="239.0" y="222.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">代價：筆記逐段產生、輸出變長</text><text x="239.0" y="239.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">平均解碼時間 0.61 秒 → 12.02 秒</text><text x="239.0" y="256.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">（論文 8×A100 實測）</text><rect x="470" y="198" width="422" height="74" rx="4" style="fill:var(--panel);stroke:var(--warn);stroke-width:1.6"/><text x="681.0" y="222.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--warn)">折衷：混合訓練（hybrid）</text><text x="681.0" y="239.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--warn)">一半時間有筆記、一半沒有，</text><text x="681.0" y="256.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--warn)">推論不寫筆記，時間回到 0.61 秒</text><text x="24" y="316" font-size="12" font-weight="700" style="fill:var(--accent)">數字是論文在開放領域問答資料集上的結果；在你的手冊上是否有效，請用評估集（第 021 堂）驗證。</text><text x="24" y="392" font-size="11.5" class="t-muted">數字摘自論文摘要、表 4 與表 5；混合版準確率略低於完整 CoN。</text></g><g data-from="7"><rect x="24" y="112" width="430" height="92" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="239.0" y="145.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">一般 RAG</text><text x="239.0" y="162.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">五段直接串進上下文</text><text x="239.0" y="179.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">被舊手冊帶偏，查不到也硬答</text><rect x="462" y="112" width="430" height="92" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="677.0" y="145.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">Chain-of-Note</text><text x="677.0" y="162.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">逐段寫筆記判斷相關性</text><text x="677.0" y="179.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">只用相關段作答，查不到就說未載明</text><text x="24" y="250" font-size="12" font-weight="700" style="fill:var(--good)">檢索結果常混入舊機型、相似代碼的段落時，先寫筆記再回答，能減少被雜訊帶偏與硬湊答案。</text><text x="24" y="278" font-size="12" font-weight="700" style="fill:var(--good)">代價是輸出變長、延遲變高；可只在安全相關或高風險問題啟用，或改用混合訓練。</text><text x="24" y="392" font-size="11.5" class="t-muted">範例為虛構。</text></g>
+</svg>  </div></div>
+
+  <h2>🧩 重點整理</h2>
+  <div class="keypoints">
+    <div class="card"><b>不改檢索，改「讀法」</b>檢索器照舊取 top-k；差別在生成階段：模型先替每一段寫一則閱讀筆記，說明這段和問題的關係，全部寫完才整合答案。</div>
+    <div class="card"><b>三種筆記</b>(a) 段落直接回答問題 → 依這段作答；(b) 沒直接回答但提供有用背景 → 結合模型知識推論；(c) 段落都無關、模型也不知道 → 回答「不知道」。</div>
+    <div class="card"><b>抗雜訊、會拒答</b>論文以 GPT-4 產生的 1 萬筆筆記資料微調 LLaMa-2 7B：檢索段落全是雜訊時 EM 平均 +7.9；超出模型知識範圍的新問題，拒答率由 6.1% 提高到 13.0%。</div>
+    <div class="card"><b>代價是輸出變長</b>筆記逐段產生，論文實測平均解碼時間從 0.61 秒變成 12.02 秒。混合訓練（一半有筆記、一半沒有、推論不寫筆記）可把時間拉回原本水準，準確率略低。</div>
+  </div>
+
+  <h2>🧪 互動範例：一般 RAG vs Chain-of-Note</h2>
+  <div class="prose"><p>知識庫是 9 段虛構文件：《OW-8 運維手冊》旋角備援電源相關章節、《OW-6 舊版手冊》與一則技術通報。<b>BM25 檢索在瀏覽器裡真的計算</b>；<b>筆記是用規則模擬的</b>：比對段落標註的機型與告警代碼、再看段落有沒有包含問題要的資訊（例如「處置」「更換週期」「回收」），模擬 LLM 判斷三種筆記的過程。一般 RAG 這一欄示意「模型採用排名最高的段落作答」。切換問題、調整 top-k，或把 OW-6 舊手冊移出知識庫，看兩種做法的答案差在哪裡。</p></div>
+  <div class="card demo" id="demo">
+    <div class="chips" id="qs"><button type="button" data-q="0" class="on">PT-230 第一步怎麼處置？</button><button type="button" data-q="1">備援電池組多久更換？</button><button type="button" data-q="2">報廢電池組怎麼回收？</button></div>
+    <div class="muted" style="font-size:13px;margin-top:8px">問題：<b id="qtext"></b></div>
+    <div class="row seg" id="old" style="margin-top:10px"><button type="button" data-v="1" class="on">知識庫含 OW-6 舊手冊</button><button type="button" data-v="0">移除 OW-6 舊手冊</button></div>
+    <label style="font-size:13px;display:block;margin-top:10px">檢索段數 top-k = <b id="kv"></b>
+      <input type="range" id="k" min="3" max="7" step="1" value="5" style="width:100%"></label>
+    <div id="out" style="display:grid;gap:8px;margin-top:12px"></div>
+  </div>
+
+  <h2>💻 程式範例（Python）</h2>
+  <div class="prose"><p>下面是最小實作：先用二字詞重疊度取 top-k，再請模型<b>逐段輸出 JSON 筆記</b>（類型 a/b/c 與一句理由），最後只把筆記與標為 a、b 的段落交給模型作答；沒有任何 a 類段落時，直接回覆「手冊未載明」，不讓模型自由發揮。論文是把寫筆記的能力<b>微調</b>進模型；這裡改用提示詞（prompt）達成，屬於簡化做法。</p></div>
+<pre class="code"><code><span class="k">import</span> json
+<span class="k">import</span> anthropic
+
+client = anthropic.<span class="f">Anthropic</span>()
+MODEL = <span class="s">"claude-sonnet-5"</span>
+DOCS = [  <span class="c"># 虛構的《OW-8 運維手冊》等文件</span>
+    <span class="s">"OW-8 手冊 4.6 PT-230 旋角備援電源測試失敗：先停機並順槳，量測三軸備援電池組電壓，低於下限即更換電池組，完成後重跑測試。"</span>,
+    <span class="s">"OW-6 舊版手冊 PT-230 旋角備援電源測試失敗：更換備援電源充電器，再重新執行 PT-230 測試。"</span>,
+    <span class="s">"OW-8 手冊 4.2 PT-203 旋角馬達過溫：檢查馬達散熱風扇與馬達電流，過溫期間禁止重複復歸。"</span>,
+    <span class="s">"OW-8 手冊 1.4 進入輪轂量測備援電源前，須順槳、鎖定葉輪並執行上鎖掛牌（LOTO）。"</span>,
+    <span class="s">"OW-8 手冊 4.7 旋角備援電池組每 5 年更換，或 PT-230 連續兩次失敗時提前更換。"</span>,
+]
+
+<span class="k">def</span> <span class="f">bigrams</span>(s):
+    <span class="k">return</span> {s[i:i + <span class="s">2</span>] <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="f">len</span>(s) - <span class="s">1</span>)}
+
+<span class="k">def</span> <span class="f">retrieve</span>(q, k=<span class="s">4</span>):
+    <span class="k">return</span> <span class="f">sorted</span>(DOCS, key=<span class="k">lambda</span> d: -<span class="f">len</span>(<span class="f">bigrams</span>(q) &amp; <span class="f">bigrams</span>(d)))[:k]
+
+<span class="k">def</span> <span class="f">ask</span>(prompt, max_tokens=<span class="s">800</span>):
+    msg = client.messages.<span class="f">create</span>(model=MODEL, max_tokens=max_tokens,
+                                 messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: prompt}])
+    <span class="k">return</span> msg.content[<span class="s">0</span>].text
+
+<span class="k">def</span> <span class="f">write_notes</span>(q, docs):
+    listing = <span class="s">"\n"</span>.<span class="f">join</span>(<span class="s">f"[{i}] {d}"</span> <span class="k">for</span> i, d <span class="k">in</span> <span class="f">enumerate</span>(docs))
+    out = <span class="f">ask</span>(<span class="s">"逐段寫閱讀筆記。type：a=直接回答問題；b=沒直接回答但有用的背景；"</span>
+              <span class="s">"c=無關（機型或告警代碼不符也算 c）。只輸出 JSON 陣列，"</span>
+              <span class="s">'每個元素 {"id": 段落編號, "type": "a|b|c", "note": "一句理由"}。\n'</span>
+              <span class="s">f"問題：{q}\n段落：\n{listing}"</span>)
+    <span class="k">return</span> json.<span class="f">loads</span>(out)
+
+<span class="k">def</span> <span class="f">chain_of_note</span>(q):
+    docs = <span class="f">retrieve</span>(q)
+    notes = <span class="f">write_notes</span>(q, docs)
+    <span class="k">for</span> n <span class="k">in</span> notes:
+        <span class="f">print</span>(<span class="s">f"筆記 [{n['id']}] ({n['type']}) {n['note']}"</span>)
+    <span class="k">if</span> <span class="k">not</span> <span class="f">any</span>(n[<span class="s">"type"</span>] == <span class="s">"a"</span> <span class="k">for</span> n <span class="k">in</span> notes):        <span class="c"># 沒有段落直接回答 → 拒答</span>
+        <span class="k">return</span> <span class="s">"《OW-8 運維手冊》未載明，請洽運維工程師確認。"</span>
+    keep = [n <span class="k">for</span> n <span class="k">in</span> notes <span class="k">if</span> n[<span class="s">"type"</span>] <span class="k">in</span> (<span class="s">"a"</span>, <span class="s">"b"</span>)]
+    ctx = <span class="s">"\n"</span>.<span class="f">join</span>(<span class="s">f"[{n['id']}] {docs[n['id']]}（筆記：{n['note']}）"</span> <span class="k">for</span> n <span class="k">in</span> keep)
+    <span class="k">return</span> <span class="f">ask</span>(<span class="s">"只依據下列段落作答，每句標出段落編號；b 類段落只能當補充。\n"</span>
+               <span class="s">f"{ctx}\n問題：{q}"</span>)
+
+<span class="f">print</span>(<span class="f">chain_of_note</span>(<span class="s">"OW-8 的 WTG-17 出現 PT-230 旋角備援電源測試失敗，第一步怎麼處置？"</span>))
+<span class="f">print</span>(<span class="f">chain_of_note</span>(<span class="s">"OW-8 旋角備援電池組報廢後，要怎麼回收處理？"</span>))</code></pre>
+  <div class="prose"><p>實務上建議把每一則筆記和最後答案一起存進紀錄：答錯時看得出是檢索沒找到、筆記判斷錯（把 OW-6 標成 a），還是作答時沒遵守筆記。再用評估集（第 021 堂）比較準確率、拒答率與延遲，和不寫筆記的一般 RAG 對照。</p></div>
+
+  <h2>⚖️ 與前面課程的比較</h2>
+  <table class="cmp">
+    <tr><th></th><th>一般 RAG（第 001 堂）</th><th>上下文壓縮（第 012 堂）</th><th>CRAG（第 014 堂）</th><th>充分上下文（第 028 堂）</th><th>Chain-of-Note</th></tr>
+    <tr><th>要解決</th><td>讓模型有依據</td><td>上下文太長、雜訊多</td><td>檢索品質差時要補救</td><td>判斷資料夠不夠回答</td><td>雜訊段落帶偏答案、查不到也硬答</td></tr>
+    <tr><th>判斷的粒度</th><td>不判斷</td><td>句子（刪或留）</td><td>整批檢索結果（正確／模糊／錯誤）</td><td>整批上下文（夠／不夠）</td><td>每一段各寫一則筆記</td></tr>
+    <tr><th>查不到時</th><td>容易硬答</td><td>容易硬答</td><td>改去網路搜尋</td><td>可選擇拒答</td><td>筆記全為無關 → 回答「不知道」</td></tr>
+    <tr><th>額外成本</th><td>無</td><td>一次壓縮</td><td>評估器 + 可能的網路搜尋</td><td>一次自評</td><td>逐段筆記，輸出變長、延遲高</td></tr>
+    <tr><th>可解釋性</th><td>低</td><td>看得到刪了什麼</td><td>看得到評估結果</td><td>看得到夠不夠的判斷</td><td>每段為何採用或排除都有紀錄</td></tr>
+  </table>
+
+  <h2>⚠️ Chain-of-Note 常見的坑 / 何時不該用</h2>
+  <div class="prose">
+    <ul>
+      <li><b>筆記也會判斷錯</b>：模型可能把 OW-6 舊手冊標成「直接回答」。機型、版本這類硬條件，最好先用中繼資料過濾（第 011 堂），不要全靠筆記。</li>
+      <li><b>(b) 類推論在現場很危險</b>：論文允許模型在「只有背景」時用自身知識推論；但運維步驟、門檻值不能靠模型猜。安全相關問題應規定：沒有 (a) 類段落就拒答並轉人工。</li>
+      <li><b>延遲與花費</b>：每段都要寫筆記，top-k 越大輸出越長。論文實測解碼時間約為原本的 20 倍；可只對高風險問題啟用，或把 top-k 先用重排序（第 005 堂）縮小。</li>
+      <li><b>檢索沒找到，筆記也救不回來</b>：CoN 只能排除雜訊、決定拒答，無法憑空找到漏掉的段落。召回率不足要先改善檢索（第 004、006 堂）。</li>
+      <li><b>拒答太多也是問題</b>：提示詞要求太嚴，模型可能連有答案的問題都說「未載明」。要用評估集同時看準確率與拒答率，調整到可接受的平衡。</li>
+      <li><b>只用提示詞效果不一定等於論文</b>：論文是微調過的 7B 模型；用大型模型加提示詞也能寫筆記，但效果與成本要在自己的資料上驗證。</li>
+    </ul>
+    <div class="callout warn">風場、機型、手冊內容、告警代碼、料號、技術通報與數據皆為虛構，實際作業以原廠手冊與現場規範為準。互動範例的筆記是用機型、告警代碼與關鍵詞規則模擬，不是真實 LLM 輸出。</div>
+    <p class="muted" style="font-size:13px">延伸閱讀：Yu 等人，<a href="https://arxiv.org/abs/2311.09210">Chain-of-Note: Enhancing Robustness in Retrieval-Augmented Language Models</a>（EMNLP 2024，arXiv 2311.09210）。</p>
+  </div>
+
+  <h2>📝 小測驗</h2>
+  <div class="quiz card" data-answer="2">
+    <p><b>Chain-of-Note 在回答前，對每一段檢索結果做什麼？</b></p>
+    <button class="opt">A. 重新計算向量，改變檢索排名</button>
+    <button class="opt">B. 把每一段壓縮成一句摘要再全部串起來</button>
+    <button class="opt">C. 寫一則閱讀筆記，判斷這段是直接回答、提供背景還是無關</button>
+    <div class="why">CoN 不改檢索器；筆記的重點是「這段跟問題的關係」，再依筆記決定答案從哪裡來，而不是單純摘要。</div>
+  </div>
+  <div class="quiz card" data-answer="0">
+    <p><b>技師問的事手冊根本沒寫，檢索回來的段落都無關。Chain-of-Note 預期會怎麼做？</b></p>
+    <button class="opt">A. 筆記顯示每段都沒有回答問題，於是回答「不知道／手冊未載明」</button>
+    <button class="opt">B. 挑排名最高的段落改寫成答案</button>
+    <button class="opt">C. 自動把 top-k 加大直到找到答案</button>
+    <div class="why">這就是論文說的「未知問題的穩健性」：所有筆記都是無關時，模型應該拒答，而不是硬湊答案。</div>
+  </div>
+
+  <nav class="pager" data-slug="chain-of-note"></nav>
+</main>
+
+<footer><div class="wrap">RAG 動畫教室 · 每天一堂，用動畫看懂一種 RAG 技術 · <a href="https://github.com/dofliu/ragTutor">GitHub</a><br>國立勤益科技大學 智慧自動化工程系 劉瑞弘老師研究室</div></footer>
+<script>
+RagTutor.player({ el:'#p1', interval:8000, steps:[
+  { title:'沒有筆記，被舊手冊帶偏', text:'技師問 OW-8 的 <b>PT-230</b> 第一步怎麼處置。檢索前 5 段混了 <b>OW-6 舊手冊</b>與 PT-203、PT-205 段落，一般 RAG 全部串進上下文，模型照抄了舊機型「先換充電器」的步驟。' },
+  { title:'想法：先寫筆記再回答', text:'<b>Chain-of-Note</b> 不改檢索器，改的是讀法：模型先替<b>每一段</b>寫閱讀筆記，判斷它和問題的關係，全部寫完才整合答案；都沒用時就回答「不知道」。' },
+  { title:'逐段寫筆記', text:'筆記檢查<b>機型</b>、<b>告警代碼</b>，以及段落有沒有回答問題。段 1 直接回答；段 2 是 OW-6、段 3 與段 5 是別的代碼，標成無關；段 4 的 LOTO 規定是有用的背景。' },
+  { title:'三種筆記', text:'論文把筆記分成三種：<b>(a) 直接回答</b>就依段落作答；<b>(b) 提供背景</b>就結合模型知識推論；<b>(c) 全部無關</b>且模型也不知道，就回答「不知道」。運維情境中 (b) 要標明並請人覆核。' },
+  { title:'依筆記作答', text:'無關的三段在筆記階段就被排除。答案只採用段 1 的處置步驟與段 4 的 <b>LOTO</b> 安全規定，並標出段落出處，值班人員也看得到為什麼不用 OW-6 那段。' },
+  { title:'全部無關時拒答', text:'換一題手冊沒寫的：<b>報廢電池組怎麼回收</b>。四段筆記都顯示沒有回答，CoN 就回答「<b>手冊未載明</b>，請洽環安或備品窗口」，而不是把更換週期改寫成回收步驟。' },
+  { title:'出處、數字與代價', text:'Yu 等人（<b>EMNLP 2024</b>）用 GPT-4 產生 1 萬筆筆記微調 LLaMa-2 7B：全雜訊時 EM 平均 <b>+7.9</b>，新問題拒答率 6.1% → 13.0%；但解碼時間 0.61 → <b>12.02 秒</b>，混合訓練可拉回。' },
+  { title:'結果', text:'逐段寫筆記讓<b>雜訊段落</b>不再混進答案，查不到時也能<b>誠實拒答</b>。代價是輸出變長，可只在高風險、安全相關的問題啟用。' }
+]});
+
+(function(){
+  const { rt } = RagTutor;
+  const $ = s => document.querySelector(s);
+  const esc = RagTutor.escapeHtml;
+  /* m：機型、code：告警代碼（空字串＝段落未綁定特定機型或代碼） */
+  const DOCS = [
+    { m:'OW-8', code:'PT-230', src:'OW-8 手冊 4.6', t:'《OW-8 運維手冊》4.6 PT-230 旋角備援電源測試失敗的處置：先將風機停機並順槳，量測三軸備援電池組電壓，低於下限時更換電池組（料號 PT-BAT-08），完成後重跑備援電源測試。' },
+    { m:'OW-6', code:'PT-230', src:'OW-6 舊手冊', t:'《OW-6 舊版手冊》PT-230 旋角備援電源測試失敗的處置：更換旋角備援電源充電器（料號 PT-CHG-01），再重新執行 PT-230 旋角備援電源測試；PT-230 再次出現時聯絡遠端監控中心。' },
+    { m:'OW-8', code:'PT-203', src:'OW-8 手冊 4.2', t:'《OW-8 運維手冊》4.2 PT-203 旋角馬達過溫的處置：檢查旋角馬達散熱風扇與馬達電流，確認旋角驅動器參數；過溫期間禁止重複復歸。' },
+    { m:'OW-8', code:'', src:'OW-8 手冊 1.4', t:'《OW-8 運維手冊》1.4 輪轂作業安全：進入輪轂量測旋角備援電源或電池組前，須將葉片順槳、鎖定葉輪，並執行上鎖掛牌（LOTO）。' },
+    { m:'OW-8', code:'PT-205', src:'OW-8 手冊 4.3', t:'《OW-8 運維手冊》4.3 PT-205 旋角馬達煞車異常的處置：量測煞車線圈電阻與煞車氣隙，依表 4-3 調整。' },
+    { m:'OW-8', code:'', src:'OW-8 手冊 4.7', t:'《OW-8 運維手冊》4.7 旋角備援電池組：更換週期為每 5 年；PT-230 備援電源測試連續兩次失敗時提前更換電池組。' },
+    { m:'OW-6', code:'', src:'OW-6 舊手冊', t:'《OW-6 舊版手冊》旋角備援電池組的更換週期：旋角備援電池組每 3 年要更換一次；OW-6 電池組規格與新機型不同。' },
+    { m:'OW-8', code:'CV-310', src:'OW-8 手冊 7.2', t:'《OW-8 運維手冊》7.2 CV-310 變流器功率模組過溫：檢查冷卻液流量與散熱器濾網。' },
+    { m:'OW-8', code:'', src:'技術通報 TB-2026-07', t:'技術通報 TB-2026-07：OW-8 旋角備援電源自動測試由每週改為每月一次，PT-230 告警判定條件不變。' }
+  ];
+  const QS = [
+    { q:'OW-8 的 WTG-17 出現 PT-230 旋角備援電源測試失敗，第一步怎麼處置？', m:'OW-8', code:'PT-230', need:['處置'], needLabel:'處置步驟', topic:['備援','電池'] },
+    { q:'OW-8 的旋角備援電池組多久要更換一次？更換週期是多少？', m:'OW-8', code:'', need:['更換週期'], needLabel:'更換週期', topic:['備援','電池'] },
+    { q:'OW-8 旋角備援電池組報廢後，要怎麼回收處理？', m:'OW-8', code:'', need:['回收'], needLabel:'回收流程', topic:['備援','電池'] }
+  ];
+  let qi = 0, withOld = true;
+
+  /* 模擬 LLM 寫筆記：先看機型、告警代碼，再看段落有沒有問題要的資訊 */
+  function writeNote(d, Q){
+    if(d.m && d.m !== Q.m) return { type:'c', note:'機型是 ' + d.m + '，不適用於 ' + Q.m + '。' };
+    if(d.code && Q.code && d.code !== Q.code) return { type:'c', note:'講的是 ' + d.code + '，不是 ' + Q.code + '。' };
+    if(Q.need.some(w => d.t.includes(w))) return { type:'a', note:'機型' + (Q.code ? '與代碼' : '') + '相符，段落寫了' + Q.needLabel + ' → 直接回答。' };
+    if(Q.topic.some(w => d.t.includes(w))) return { type:'b', note:'沒寫' + Q.needLabel + '，但與備援電源／電池組有關 → 提供背景。' };
+    return { type:'c', note:'主題與問題無關。' };
+  }
+  const TYPE = { a:['(a) 直接回答','good'], b:['(b) 提供背景','doc'], c:['(c) 無關','bad'] };
+  const firstClause = t => t.replace(/^《[^》]+》[\d.]*\s*/, '');
+
+  function run(){
+    const Q = QS[qi], k = +$('#k').value;
+    $('#kv').textContent = k; $('#qtext').textContent = Q.q;
+    const pool = DOCS.map((d, i) => ({ ...d, id:i })).filter(d => withOld || d.m !== 'OW-6');
+    const idx = rt.buildIndex(pool.map(d => ({ text:d.t })));
+    const hits = rt.searchBM25(idx, Q.q, k).map(h => pool[h.i]);
+    const notes = hits.map(d => ({ d, ...writeNote(d, Q) }));
+    const A = notes.filter(n => n.type === 'a'), B = notes.filter(n => n.type === 'b');
+    const top = hits[0];
+    /* 正確與否：答案段落必須是同機型、且真的含有問題要的資訊 */
+    const good = d => (!d.m || d.m === Q.m) && (!d.code || !Q.code || d.code === Q.code) && Q.need.some(w => d.t.includes(w));
+    const answerable = pool.some(good);
+    const naiveOk = good(top);
+    const conOk = answerable ? A.length > 0 : A.length === 0;
+    const list = notes.map((n, r) => '<div style="font-size:12.5px;margin-top:6px"><b>' + (r+1) + '.</b> <span class="muted">［' + esc(n.d.src) + '｜BM25 第 ' + (r+1) + ' 名］</span> ' + esc(n.d.t) +
+      '<br>　<b style="color:var(--' + TYPE[n.type][1] + ')">筆記 ' + TYPE[n.type][0] + '</b>：' + esc(n.note) + '</div>').join('');
+    const naiveAns = esc(firstClause(top.t));
+    const conAns = A.length
+      ? A.map(n => esc(firstClause(n.d.t)) + '〔' + esc(n.d.src) + '〕').join('<br>') + (B.length ? '<br><span class="muted">補充（背景）：' + B.map(n => esc(n.d.src)).join('、') + '</span>' : '')
+      : '《OW-8 運維手冊》未載明' + esc(Q.needLabel) + '，請洽運維工程師或相關窗口確認。' + (B.length ? '<br><span class="muted">（找到 ' + B.length + ' 段背景，但沒有一段直接回答，不據此推論。）</span>' : '');
+    const notesLen = notes.reduce((a, n) => a + n.note.length + 8, 0);
+    const verdict = (ok, why) => '<br>' + (ok ? '<b style="color:var(--good)">✔ ' + why + '</b>' : '<b style="color:var(--bad)">✘ ' + why + '</b>');
+    const naiveWhy = naiveOk ? '剛好排第 1 的段落就是正確段落' : (!answerable ? '手冊沒有這項資訊，卻用不相干的段落硬答' : '排第 1 的是' + (top.m !== Q.m ? ' ' + top.m + ' 舊手冊' : '不相符的段落') + '，答案不適用');
+    const conWhy = conOk ? (answerable ? '只採用筆記標為「直接回答」的段落' : '所有筆記都沒有直接回答，誠實拒答') : (answerable ? '正確段落沒進 top-' + k + '，只能拒答（請加大 k 或改善檢索）' : '');
+    $('#out').innerHTML =
+      '<div class="hit"><div class="meta"><span>檢索結果與閱讀筆記（top-' + k + '）</span></div>' + list + '</div>' +
+      '<div class="hit ' + (naiveOk ? 'top' : 'low') + '"><div class="meta"><span>A. 一般 RAG：' + k + ' 段直接串進上下文</span></div>' +
+      '<div style="font-size:12.5px">答案（示意：採用排名第 1 的段落）：' + naiveAns + verdict(naiveOk, naiveWhy) + '</div>' +
+      '<div class="muted" style="font-size:12.5px;margin-top:4px">額外輸出：0 字</div></div>' +
+      '<div class="hit ' + (conOk ? 'top' : 'low') + '"><div class="meta"><span>B. Chain-of-Note：先寫 ' + k + ' 則筆記再作答</span></div>' +
+      '<div style="font-size:12.5px">答案：' + conAns + verdict(conOk, conWhy) + '</div>' +
+      '<div class="muted" style="font-size:12.5px;margin-top:4px">筆記統計：直接回答 <b>' + A.length + '</b>｜背景 <b>' + B.length + '</b>｜無關 <b>' + (notes.length - A.length - B.length) + '</b>｜筆記額外輸出約 <b>' + notesLen + '</b> 字（top-k 越大越多）</div></div>';
+    window.__demo.last = { naiveOk, conOk, top: top.id, a: A.map(n => n.d.id), answerable };
+  }
+  window.__demo = { run, set(q, old, k){ qi = q; withOld = old; $('#k').value = k; run(); } };
+  $('#k').addEventListener('input', run);
+  document.querySelectorAll('#qs button').forEach(b => b.addEventListener('click', () => {
+    qi = +b.dataset.q; document.querySelectorAll('#qs button').forEach(x => x.classList.toggle('on', x === b)); run();
+  }));
+  document.querySelectorAll('#old button').forEach(b => b.addEventListener('click', () => {
+    withOld = b.dataset.v === '1'; document.querySelectorAll('#old button').forEach(x => x.classList.toggle('on', x === b)); run();
+  }));
+  run();
+})();
+</script>
+</body>
+</html>
