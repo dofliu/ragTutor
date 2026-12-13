@@ -741,6 +741,34 @@
         "生成穩健性"
       ],
       "date": "2026-12-06"
+    },
+    {
+      "no": 44,
+      "slug": "replug",
+      "file": "lessons/044-replug.html",
+      "title": "REPLUG：每段文件各自生成，再依檢索分數加權合併",
+      "en": "REPLUG: Retrieval-Augmented Black-Box LMs",
+      "level": 3,
+      "summary": "上下文放不下所有檢索段落時，排在後面的正確段落會被截掉。REPLUG 把模型當黑盒，每段各自接上問題平行生成，再依檢索分數 softmax 加權合併答案機率；LSR 再用模型回饋訓練檢索器。本堂用互動範例比較全部串接與集成、加權方式與隨機段落的差異。",
+      "tags": [
+        "高階",
+        "生成集成"
+      ],
+      "date": "2026-12-13"
+    },
+    {
+      "type": "quiz",
+      "quiz": 11,
+      "slug": "quiz-11-rerank-hipporag-note-replug",
+      "file": "lessons/quiz-11-rerank-hipporag-note-replug.html",
+      "title": "測驗關卡 11：LLM 列表式重排、HippoRAG、Chain-of-Note 與 REPLUG",
+      "en": "Checkpoint 11 · Lessons 041–044",
+      "level": 0,
+      "summary": "第 041–044 堂複習：LLM 列表式重排、HippoRAG、Chain-of-Note、REPLUG。8 題，答完立即看解析，答錯會指向該回頭複習的課程。",
+      "tags": [
+        "測驗關卡"
+      ],
+      "date": "2026-12-13"
     }
   ]
 }

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>測驗關卡 11：LLM 列表式重排、HippoRAG、Chain-of-Note 與 REPLUG｜RAG 動畫教室</title>
+<meta name="description" content="第 041–044 堂複習測驗：LLM 列表式重排、HippoRAG、Chain-of-Note、REPLUG，8 題，答錯會連回該堂複習。">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/lesson.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span>RAG <b>動畫教室</b></span></a>
+  <nav><a href="../index.html#lessons">所有課程</a><a href="../index.html#roadmap">路線圖</a><button class="theme-btn" type="button">◐ 主題</button></nav>
+</div></header>
+
+<main class="wrap">
+  <p style="margin-top:28px"><span class="tag">關卡 11</span><span class="tag">複習第 041–044 堂</span><span class="tag">約 8 分鐘</span></p>
+  <h1>LLM 列表式重排、HippoRAG、Chain-of-Note 與 REPLUG</h1>
+  <p class="lead">LLM 列表式重排讓模型一次比較多段並輸出排序，HippoRAG 用知識圖譜加個人化 PageRank 一次走完多跳，Chain-of-Note 先替每段寫閱讀筆記再回答，REPLUG 讓每段各自生成、再依檢索分數加權合併。共 8 題，每堂各 2 題。</p>
+  <div class="callout">涵蓋課程：<a href="041-llm-listwise-rerank.html">LLM 列表式重排</a>、<a href="042-hipporag.html">HippoRAG</a>、<a href="043-chain-of-note.html">Chain-of-Note</a>、<a href="044-replug.html">REPLUG</a>。選項順序每次都會重新排列；最佳成績只存在你的瀏覽器裡。</div>
+
+  <h2>🧩 開考前，先快速回顧</h2>
+  <div class="keypoints"><div class="card"><b>LLM 列表式重排</b>多段放進同一提示，請模型輸出排列；候選太多就由後往前用滑動窗口分批排。 <a href="041-llm-listwise-rerank.html">回到這一堂 →</a></div><div class="card"><b>HippoRAG</b>段落抽成三元組建圖，從問題實體出發跑個人化 PageRank，一次檢索找齊多跳證據。 <a href="042-hipporag.html">回到這一堂 →</a></div><div class="card"><b>Chain-of-Note</b>逐段寫閱讀筆記：直接回答、提供背景或無關；全部無關就回答不知道。 <a href="043-chain-of-note.html">回到這一堂 →</a></div><div class="card"><b>REPLUG</b>每段各自配問題平行生成，依 softmax(檢索分數) 加權合併答案機率；LSR 讓模型教檢索器。 <a href="044-replug.html">回到這一堂 →</a></div></div>
+  <h2>📝 測驗（8 題）</h2>
+  <div id="quiz"></div>
+
+  <div class="callout warn">風場、機型、手冊內容與數據皆為虛構，實際作業以原廠手冊與現場規範為準。</div>
+
+  <nav class="pager" data-slug="quiz-11-rerank-hipporag-note-replug"></nav>
+</main>
+
+<footer><div class="wrap">RAG 動畫教室 · 每天一堂，用動畫看懂一種 RAG 技術 · <a href="https://github.com/dofliu/ragTutor">GitHub</a><br>國立勤益科技大學 智慧自動化工程系 劉瑞弘老師研究室</div></footer>
+
+<script>
+RagTutor.quizSet({ el:'#quiz', id:'quiz-11-rerank-hipporag-note-replug', pass:6,
+  names:{"041-llm-listwise-rerank": "第 041 堂 LLM 列表式重排", "042-hipporag": "第 042 堂 HippoRAG", "043-chain-of-note": "第 043 堂 Chain-of-Note", "044-replug": "第 044 堂 REPLUG"},
+  questions:[
+ {
+  "from": "041-llm-listwise-rerank",
+  "q": "和逐段打分（pointwise）的重排模型相比，LLM 列表式重排最大的不同是什麼？",
+  "opts": [
+   "把多段候選放進同一個提示，請模型直接比較後輸出一串排序編號",
+   "每段各自送進模型，分數彼此獨立",
+   "不需要第一階段檢索，直接從整個知識庫挑段落"
+  ],
+  "a": 0,
+  "why": "列表式（listwise）讓模型在同一個提示裡比較多段，輸出像 [2] &gt; [3] &gt; [1] 的排列；逐段打分則是各看一段、分數互相獨立。"
+ },
+ {
+  "from": "041-llm-listwise-rerank",
+  "q": "BM25 只取前 20 段當候選，而能回答問題的段落排在第 35 名。用 LLM 列表式重排能救回來嗎？",
+  "opts": [
+   "可以，滑動窗口會自動往候選清單外搜尋",
+   "不行，重排只改變候選清單內的順序，第一階段要撈得夠廣",
+   "可以，只要把步長調小"
+  ],
+  "a": 1,
+  "why": "重排不會找到新段落；沒進候選清單的段落永遠排不上來，第一階段檢索要先改善（例如混合檢索）。"
+ },
+ {
+  "from": "042-hipporag",
+  "q": "HippoRAG 的「節點特異性」對 PT-205 這種在很多段落都出現的告警代碼有什麼影響？",
+  "opts": [
+   "權重被提高，因為它出現最多次、最重要",
+   "沒有影響，所有起點權重相同",
+   "權重被降低（s = 1 / 出現段數），作用類似 IDF，避免它吸走分數"
+  ],
+  "a": 2,
+  "why": "到處出現的節點區辨力低，起點權重乘上 1 / 出現段數；罕見節點（如「絕緣不良」）權重較高。"
+ },
+ {
+  "from": "042-hipporag",
+  "q": "建圖時把同義邊的相似度門檻 τ 調得太低，最可能發生什麼事？",
+  "opts": [
+   "WTG-05、WTG-12 這類只是字面相似的編號被當成同義而連邊，PPR 分數流到無關的工單",
+   "圖上的節點數量變少，檢索速度變快",
+   "三元組抽取的品質變好"
+  ],
+  "a": 0,
+  "why": "門檻太低會產生假的同義邊；編號類節點只是字面像，不能當同義詞，分數會沿著假邊擴散。"
+ },
+ {
+  "from": "043-chain-of-note",
+  "q": "Chain-of-Note 的筆記判定某段只「提供背景」、沒有直接回答。在運維情境中較穩妥的做法是？",
+  "opts": [
+   "直接讓模型用自身知識補完步驟，不必標示",
+   "把這段當成直接回答使用",
+   "可以當補充，但推論出的步驟要標明並請人覆核；安全相關問題沒有直接回答的段落就拒答、轉人工"
+  ],
+  "a": 2,
+  "why": "論文允許 (b) 類情況結合模型知識推論，但運維步驟與門檻值不能靠模型猜，要標明並覆核。"
+ },
+ {
+  "from": "043-chain-of-note",
+  "q": "導入 Chain-of-Note 最主要的代價是什麼？",
+  "opts": [
+   "檢索器必須重新訓練",
+   "每段都要寫筆記，輸出變長、延遲變高",
+   "知識庫必須改成知識圖譜"
+  ],
+  "a": 1,
+  "why": "CoN 不改檢索器，代價在生成端：top-k 越大筆記越多。可只對高風險問題啟用，或用重排序先縮小 top-k。"
+ },
+ {
+  "from": "044-replug",
+  "q": "上下文只放得下前 2 段，而寫著答案的段落排第 4。REPLUG 為什麼仍可能答對？",
+  "opts": [
+   "每段各自接上問題送進模型，第 4 段也會被完整讀到一次，最後依檢索分數加權合併機率",
+   "它會把上下文上限自動加大",
+   "它只採用排名第 1 的段落"
+  ],
+  "a": 0,
+  "why": "REPLUG 一次只放一段，k 不受上下文長度限制；排在後面的正確段落也能在加權合併時發揮作用。"
+ },
+ {
+  "from": "044-replug",
+  "q": "下列哪一種問題，REPLUG 最幫不上忙？",
+  "opts": [
+   "答案是幾個候選之一的短答案問題",
+   "上下文放不下所有段落的單跳問題",
+   "需要把「工單上的料號」與「料號表上的庫存」兩段合起來才推得出答案的多跳問題"
+  ],
+  "a": 2,
+  "why": "REPLUG 的每次呼叫只看到一段，無法拼湊跨段證據；多跳問題適合 IRCoT（第 034 堂）或 HippoRAG（第 042 堂）。"
+ }
+]
+});
+</script>
+</body>
+</html>

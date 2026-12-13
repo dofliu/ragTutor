@@ -44,6 +44,7 @@
     { "slug": "llm-listwise-rerank", "title": "LLM 列表式重排：RankGPT 滑動窗口", "en": "LLM Listwise Reranking (RankGPT)", "level": 2, "status": "done", "file": "lessons/041-llm-listwise-rerank.html", "scenario": "技師問 YW-042 偏航誤差過大、風向標讀值正常要先查什麼；BM25 把告警統計與讀值說明排在前面，LLM 以由後往前的滑動窗口重排，把北向校正與偏航煞車殘壓帶到最前" },
     { "slug": "hipporag", "title": "HippoRAG：知識圖譜加個人化 PageRank，一次檢索就走完多跳", "en": "HippoRAG", "level": 3, "status": "done", "file": "lessons/042-hipporag.html", "scenario": "技師問 WTG-05 拆下的 B24 批號瑕疵線圈還裝在哪些風機；工單抽成三元組建圖，從 WTG-05、PT-205、絕緣不良出發跑 PPR，經 B24 找到 WTG-12、WTG-31 的工單，並比較節點特異性與同義門檻" },
     { "slug": "chain-of-note", "title": "Chain-of-Note：先替每段檢索結果寫閱讀筆記，再回答", "en": "Chain-of-Note", "level": 2, "status": "done", "file": "lessons/043-chain-of-note.html", "scenario": "技師問 PT-230 備援電源測試失敗的處置，檢索結果混了 OW-6 舊手冊、無關的 PT-203 段落與正確段落；模型先逐段寫筆記判斷相關與否，全部無關時回答「手冊未載明」" },
-    { "slug": "replug", "title": "REPLUG：每段文件各自生成，再依檢索分數加權合併", "en": "REPLUG Ensemble", "level": 3, "status": "todo", "scenario": "YW-042 偏航誤差的前 5 段各自搭配問題讓模型預測答案，依檢索分數加權合併機率，比較與把 5 段全部串進上下文的差異" }
+    { "slug": "replug", "title": "REPLUG：每段文件各自生成，再依檢索分數加權合併", "en": "REPLUG Ensemble", "level": 3, "status": "done", "file": "lessons/044-replug.html", "scenario": "YW-042 偏航誤差的前 5 段各自搭配問題讓模型預測答案，依檢索分數加權合併機率，比較與把 5 段全部串進上下文的差異" },
+    { "slug": "longrag", "title": "LongRAG：檢索單位放大到整章，交給長上下文模型閱讀", "en": "LongRAG", "level": 3, "status": "todo", "scenario": "技師問齒輪箱 GB-117 高速軸軸承溫度過高的完整排查流程；短片段檢索要撈 20 段且常漏掉跨節的步驟，改以整節或相關章節合併成長檢索單位，只取前幾個單位交給長上下文模型閱讀，比較召回率、片段數與閱讀成本" }
 ]
 }
