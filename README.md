@@ -61,6 +61,7 @@
 | 043 | [Chain-of-Note：先替每段檢索結果寫閱讀筆記，再回答](https://dofliu.github.io/ragTutor/lessons/043-chain-of-note.html) |
 | 044 | [REPLUG：每段文件各自生成，再依檢索分數加權合併](https://dofliu.github.io/ragTutor/lessons/044-replug.html) |
 | 🎯 關卡 11 | [測驗關卡 11：LLM 列表式重排、HippoRAG、Chain-of-Note 與 REPLUG（第 041–044 堂）](https://dofliu.github.io/ragTutor/lessons/quiz-11-rerank-hipporag-note-replug.html) |
+| 045 | [LongRAG：檢索單位放大到整章，交給長上下文模型閱讀](https://dofliu.github.io/ragTutor/lessons/045-longrag.html) |
 
 完整主題路線圖見 [`lessons/roadmap.json`](lessons/roadmap.json)；製作規範見 [`CLAUDE.md`](CLAUDE.md)。
 

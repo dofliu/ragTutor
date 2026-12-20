@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongRAG：檢索單位放大到整章，交給長上下文模型閱讀｜RAG 動畫教室</title>
+<meta name="description" content="用動畫與互動範例認識 LongRAG：依交互參照把相關章節組成長檢索單位，切片取最高分檢索，只取前幾個單位交給長上下文模型閱讀，比較召回率、單位數與閱讀成本。">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/lesson.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span>RAG <b>動畫教室</b></span></a>
+  <nav><a href="../index.html#lessons">所有課程</a><a href="../index.html#roadmap">路線圖</a><button class="theme-btn" type="button">◐ 主題</button></nav>
+</div></header>
+
+<main class="wrap">
+  <p style="margin-top:28px"><span class="tag">第 045 堂</span><span class="tag lv3">高階</span><span class="tag">約 15 分鐘</span></p>
+  <h1>LongRAG：檢索單位放大到整章，交給長上下文模型閱讀</h1>
+
+  <p class="lead">一般 RAG 把手冊切成很短的片段，語料裡有成千上萬段，檢索器必須非常準；偏偏一套完整的排查流程常常散在好幾節：告警說明在 5.3，潤滑、振動、油液、對心各在 5.4–5.7，安全程序又在 9.2。短片段只撈得到跟問題用詞最像的幾句。<b>LongRAG</b> 搭配<b>長檢索器（long retriever）</b>與<b>長閱讀器（long reader）</b>：把彼此參照的章節組成約 4K token 的長單位，只取前幾個單位交給長上下文模型閱讀，讓「完整流程」一次被拿到。</p>
+
+  <h2>🎬 動畫：把散在各節的步驟一次撈回來</h2>
+  <div class="player" id="p1"><div class="stage">
+<svg viewBox="0 0 920 430" role="img" aria-label="LongRAG 動畫：短片段檢索：完整流程被切散，只撈到用詞最像的句子；短單位讓檢索器負擔太重；長檢索器：依交互參照把相關的節組成長單位；長單位怎麼打分：切片段，取最高分；長閱讀器：只取前幾個單位，交給長上下文模型；互動範例的數字：要湊齊 6 步需要多少單位；論文的數字；代價與限制；結果：取 2 個群組就拿到完整排查流程"><rect x="24" y="18" width="872" height="40" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="460.0" y="42.5" font-size="12.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">技師：WTG-17 出現 GB-117 齒輪箱高速軸軸承溫度過高，完整的排查流程是什麼？</text><rect x="8" y="76" width="904" height="344" rx="14" style="fill:none;stroke:var(--line);stroke-dasharray:4 5"/><text x="30" y="100" font-size="13" font-weight="700" style="fill:var(--bad)" data-from="0" data-to="0">① 短片段檢索：完整流程被切散，只撈到用詞最像的句子</text><text x="30" y="100" font-size="13" font-weight="700" style="fill:var(--query)" data-from="1" data-to="1">② 短單位讓檢索器負擔太重</text><text x="30" y="100" font-size="13" font-weight="700" style="fill:var(--doc)" data-from="2" data-to="2">③ 長檢索器：依交互參照把相關的節組成長單位</text><text x="30" y="100" font-size="13" font-weight="700" style="fill:var(--vec)" data-from="3" data-to="3">④ 長單位怎麼打分：切片段，取最高分</text><text x="30" y="100" font-size="13" font-weight="700" style="fill:var(--llm)" data-from="4" data-to="4">⑤ 長閱讀器：只取前幾個單位，交給長上下文模型</text><text x="30" y="100" font-size="13" font-weight="700" style="fill:var(--warn)" data-from="5" data-to="5">⑥ 互動範例的數字：要湊齊 6 步需要多少單位</text><text x="30" y="100" font-size="13" font-weight="700" style="fill:var(--accent)" data-from="6" data-to="6">⑦ 論文的數字</text><text x="30" y="100" font-size="13" font-weight="700" style="fill:var(--bad)" data-from="7" data-to="7">⑧ 代價與限制</text><text x="30" y="100" font-size="13" font-weight="700" style="fill:var(--good)" data-from="8" data-to="8">⑨ 結果：取 2 個群組就拿到完整排查流程</text><g data-from="0" data-to="0"><text x="24" y="132" font-size="12" font-weight="700" style="fill:var(--muted)">短片段檢索，取前 5 句（TF-IDF 餘弦）</text><rect x="24" y="144" width="380" height="32" rx="4" style="fill:var(--panel);stroke:var(--muted);stroke-width:1.6"/><text x="36" y="165" font-size="11.5" font-weight="700" style="fill:var(--muted)">1. 工單 0388：更換濾芯後恢復</text><text x="392" y="165" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.36</text><rect x="24" y="184" width="380" height="32" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="36" y="205" font-size="11.5" font-weight="700" style="fill:var(--doc)">2. 5.3 告警觸發條件與降載</text><text x="392" y="205" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.36</text><rect x="24" y="224" width="380" height="32" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="36" y="245" font-size="11.5" font-weight="700" style="fill:var(--bad)">3. OW-6 舊手冊：補充齒輪油</text><text x="392" y="245" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.26</text><rect x="24" y="264" width="380" height="32" rx="4" style="fill:var(--panel);stroke:var(--muted);stroke-width:1.6"/><text x="36" y="285" font-size="11.5" font-weight="700" style="fill:var(--muted)">4. 5.1 概述：PT100 監測溫度</text><text x="392" y="285" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.19</text><rect x="24" y="304" width="380" height="32" rx="4" style="fill:var(--panel);stroke:var(--muted);stroke-width:1.6"/><text x="36" y="325" font-size="11.5" font-weight="700" style="fill:var(--muted)">5. 5.1 概述：齒輪箱的組成</text><text x="392" y="325" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.12</text><text x="500" y="132" font-size="12" font-weight="700" style="fill:var(--muted)">完整排查流程需要的 6 步（散在 5.3–5.7、9.2）</text><rect x="500" y="144" width="396" height="27" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="512" y="162" font-size="11.5" font-weight="700" style="fill:var(--bad)">✘ ① 比對兩支 PT100 讀值</text><text x="884" y="162" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">5.3</text><rect x="500" y="177" width="396" height="27" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="512" y="195" font-size="11.5" font-weight="700" style="fill:var(--bad)">✘ ② 潤滑油系統：油位、濾芯、冷卻器</text><text x="884" y="195" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">5.4</text><rect x="500" y="210" width="396" height="27" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="512" y="228" font-size="11.5" font-weight="700" style="fill:var(--bad)">✘ ③ CMS 振動頻譜與包絡</text><text x="884" y="228" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">5.5</text><rect x="500" y="243" width="396" height="27" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="512" y="261" font-size="11.5" font-weight="700" style="fill:var(--bad)">✘ ④ 油液分析：磨耗顆粒</text><text x="884" y="261" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">5.6</text><rect x="500" y="276" width="396" height="27" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="512" y="294" font-size="11.5" font-weight="700" style="fill:var(--bad)">✘ ⑤ 齒輪箱與發電機對心</text><text x="884" y="294" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">5.7</text><rect x="500" y="309" width="396" height="27" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="512" y="327" font-size="11.5" font-weight="700" style="fill:var(--bad)">✘ ⑥ 轉子鎖與上鎖掛牌 LOTO</text><text x="884" y="327" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--muted)">9.2</text><text x="24" y="372" font-size="12" font-weight="700" style="fill:var(--bad)">步驟召回 0 / 6：真正的步驟句沒寫「GB-117」「高速軸」，用詞像問題的反而是工單、舊手冊與概述。</text><text x="24" y="408" font-size="11.5" font-weight="700" class="t-muted">範例為虛構；分數為本課互動範例實際算出的 TF-IDF 餘弦相似度。</text></g><g data-from="1" data-to="1"><rect x="24" y="118" width="426" height="86" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="237.0" y="147.6" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">傳統 RAG：短檢索單位</text><text x="237.0" y="165.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">維基百科切成約 100 字詞的段落</text><text x="237.0" y="183.1" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">NQ 語料約 2,200 萬段</text><text x="24" y="236" font-size="12" font-weight="700" style="fill:var(--vec)">檢索器負擔</text><rect x="108" y="226" width="150" height="12" rx="2" style="fill:var(--line)"/><rect x="108" y="226" width="138.0" height="12" rx="2" style="fill:var(--vec)"/><text x="270" y="236" font-size="11.5" font-weight="700" style="fill:var(--muted)">重：要從上千萬段裡找準</text><text x="24" y="268" font-size="12" font-weight="700" style="fill:var(--llm)">閱讀器負擔</text><rect x="108" y="258" width="150" height="12" rx="2" style="fill:var(--line)"/><rect x="108" y="258" width="27.0" height="12" rx="2" style="fill:var(--llm)"/><text x="270" y="268" font-size="11.5" font-weight="700" style="fill:var(--muted)">輕：只讀幾段短文</text><rect x="470" y="118" width="426" height="86" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="683.0" y="147.6" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">LongRAG：長檢索單位</text><text x="683.0" y="165.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">相關文件組成約 4K token 的單位</text><text x="683.0" y="183.1" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">NQ 語料降到約 60 萬個單位</text><text x="470" y="236" font-size="12" font-weight="700" style="fill:var(--vec)">檢索器負擔</text><rect x="554" y="226" width="150" height="12" rx="2" style="fill:var(--line)"/><rect x="554" y="226" width="45.0" height="12" rx="2" style="fill:var(--vec)"/><text x="716" y="236" font-size="11.5" font-weight="700" style="fill:var(--muted)">輕：單位少、答案常在前幾名</text><text x="470" y="268" font-size="12" font-weight="700" style="fill:var(--llm)">閱讀器負擔</text><rect x="554" y="258" width="150" height="12" rx="2" style="fill:var(--line)"/><rect x="554" y="258" width="127.5" height="12" rx="2" style="fill:var(--llm)"/><text x="716" y="268" font-size="11.5" font-weight="700" style="fill:var(--muted)">重：一次讀數萬 token</text><text x="24" y="320" font-size="12" font-weight="700" style="fill:var(--query)">短單位：答案若被切散在好幾段，檢索器得把每一段都排進前幾名，「重檢索、輕閱讀」。</text><text x="24" y="348" font-size="12" font-weight="700" style="fill:var(--query)">LongRAG：讓單位變長、數量變少，檢索變簡單，把工作移給讀得了長文的模型。</text><text x="24" y="408" font-size="11.5" font-weight="700" class="t-muted">Jiang、Ma、Chen，LongRAG（arXiv 2406.15319）；負擔長條為示意。</text></g><g data-from="2" data-to="2"><rect x="18" y="134" width="656" height="230" rx="8" style="fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:6 4"/><line x1="345.0" y1="246.0" x2="235.0" y2="170.0" style="stroke:var(--muted);stroke-width:1.4"/><line x1="345.0" y1="246.0" x2="455.0" y2="170.0" style="stroke:var(--muted);stroke-width:1.4"/><line x1="345.0" y1="246.0" x2="605.0" y2="170.0" style="stroke:var(--muted);stroke-width:1.4"/><line x1="345.0" y1="246.0" x2="235.0" y2="316.0" style="stroke:var(--muted);stroke-width:1.4"/><line x1="345.0" y1="246.0" x2="455.0" y2="316.0" style="stroke:var(--muted);stroke-width:1.4"/><line x1="85.0" y1="170.0" x2="235.0" y2="170.0" style="stroke:var(--muted);stroke-width:1.4"/><line x1="455.0" y1="170.0" x2="605.0" y2="170.0" style="stroke:var(--muted);stroke-width:1.4"/><rect x="30" y="150" width="110" height="40" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="85.0" y="165.8" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">5.2</text><text x="85.0" y="182.1" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">GB-121 油溫</text><rect x="180" y="150" width="110" height="40" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="235.0" y="165.8" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">5.4</text><text x="235.0" y="182.1" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">潤滑油系統</text><rect x="400" y="150" width="110" height="40" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="455.0" y="165.8" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">5.5</text><text x="455.0" y="182.1" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">CMS 振動</text><rect x="550" y="150" width="110" height="40" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="605.0" y="165.8" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">5.6</text><text x="605.0" y="182.1" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">油液分析</text><rect x="290" y="226" width="110" height="40" rx="4" style="fill:var(--panel);stroke:var(--accent);stroke-width:1.6"/><text x="345.0" y="241.8" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--accent)">5.3</text><text x="345.0" y="258.1" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--accent)">GB-117 告警</text><rect x="180" y="296" width="110" height="40" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="235.0" y="311.8" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">5.7</text><text x="235.0" y="328.1" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">聯軸器對心</text><rect x="400" y="296" width="110" height="40" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="455.0" y="311.8" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">9.2</text><text x="455.0" y="328.1" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--doc)">傳動鏈安全</text><text x="30" y="356" font-size="11.5" font-weight="700" style="fill:var(--accent)">群組：5.2＋5.3＋5.4＋5.5＋5.6＋5.7＋9.2，約 730 字 ≤ S</text><text x="700" y="142" font-size="11.5" font-weight="700" style="fill:var(--muted)">沒有參照，各自一個單位</text><rect x="700" y="152" width="196" height="38" rx="4" style="fill:var(--panel);stroke:var(--muted);stroke-width:1.6"/><text x="798.0" y="175.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--muted)">5.1 齒輪箱概述</text><rect x="700" y="202" width="196" height="38" rx="4" style="fill:var(--panel);stroke:var(--muted);stroke-width:1.6"/><text x="798.0" y="225.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--muted)">6.3 GN-133 發電機軸承</text><rect x="700" y="252" width="196" height="38" rx="4" style="fill:var(--panel);stroke:var(--muted);stroke-width:1.6"/><text x="798.0" y="275.0" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--muted)">OW-6 舊手冊 GB-117</text><text x="700" y="330" font-size="11.5" font-weight="700" style="fill:var(--doc)">手冊的「見 5.4」「依 9.2」</text><text x="700" y="350" font-size="11.5" font-weight="700" style="fill:var(--doc)">＝ 論文裡維基百科的超連結</text><text x="24" y="388" font-size="12" font-weight="700" style="fill:var(--doc)">論文 Algorithm 1：依連結數由少到多處理每份文件，相連的群組合併後總長不超過上限 S 才合併。</text><text x="24" y="410" font-size="11.5" font-weight="700" class="t-muted">論文群組平均約 4K token；本課範例以字數為單位。</text></g><g data-from="3" data-to="3"><rect x="24" y="116" width="440" height="244" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="36" y="138" font-size="12" font-weight="700" style="fill:var(--doc)">長單位（GB-117 群組）切成句子片段</text><rect x="36" y="152" width="416" height="24" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:2"/><text x="46" y="168" font-size="11" font-weight="700" style="fill:var(--vec)">5.3 GB-117 齒輪箱高速軸軸承溫度過高…</text><text x="440" y="168" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--vec)">0.360</text><rect x="36" y="181" width="416" height="24" rx="4" style="fill:var(--panel);stroke:var(--line);stroke-width:1.2"/><text x="46" y="197" font-size="11" font-weight="700" style="fill:var(--ink)">5.3 第一步比對兩支 PT100 讀值…</text><text x="440" y="197" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.064</text><rect x="36" y="210" width="416" height="24" rx="4" style="fill:var(--panel);stroke:var(--line);stroke-width:1.2"/><text x="46" y="226" font-size="11" font-weight="700" style="fill:var(--ink)">5.4 潤滑油系統：強制潤滑…</text><text x="440" y="226" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.077</text><rect x="36" y="239" width="416" height="24" rx="4" style="fill:var(--panel);stroke:var(--line);stroke-width:1.2"/><text x="46" y="255" font-size="11" font-weight="700" style="fill:var(--ink)">5.4 檢查油位視窗、濾芯壓差…</text><text x="440" y="255" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.000</text><rect x="36" y="268" width="416" height="24" rx="4" style="fill:var(--panel);stroke:var(--line);stroke-width:1.2"/><text x="46" y="284" font-size="11" font-weight="700" style="fill:var(--ink)">5.5 調閱振動頻譜與包絡分析…</text><text x="440" y="284" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.033</text><rect x="36" y="297" width="416" height="24" rx="4" style="fill:var(--panel);stroke:var(--line);stroke-width:1.2"/><text x="46" y="313" font-size="11" font-weight="700" style="fill:var(--ink)">5.7 以雷射對心儀檢查對心…</text><text x="440" y="313" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.028</text><rect x="36" y="326" width="416" height="24" rx="4" style="fill:var(--panel);stroke:var(--line);stroke-width:1.2"/><text x="46" y="342" font-size="11" font-weight="700" style="fill:var(--ink)">9.2 鎖定轉子鎖並上鎖掛牌…</text><text x="440" y="342" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--muted)">0.036</text><text x="36" y="384" font-size="11" font-weight="700" style="fill:var(--muted)">…（共 20 句）</text><path d="M464 170 L494 170" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--vec)"/><rect x="494" y="136" width="402" height="66" rx="4" style="fill:var(--panel);stroke:var(--vec);stroke-width:1.6"/><text x="695.0" y="164.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">單位分數 ＝ max（片段分數）＝ 0.360</text><text x="695.0" y="181.7" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--vec)">排名第 2，緊跟在分數 0.362 的工單之後</text><rect x="494" y="214" width="402" height="66" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="695.0" y="242.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">整個單位算一個向量 ＝ 0.162</text><text x="695.0" y="259.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--bad)">被潤滑、對心、安全的字詞稀釋，掉到第 4</text><text x="494" y="310" font-size="12" font-weight="700" style="fill:var(--vec)">論文表 4（NQ，AR@1）：</text><text x="494" y="334" font-size="11.5" font-weight="700" style="fill:var(--vec)">BGE-Large 切 512 token 取最大值　71.7%</text><text x="494" y="356" font-size="11.5" font-weight="700" style="fill:var(--vec)">E5-Mistral 切 4K token 取最大值　54.2%</text><text x="494" y="378" font-size="11.5" font-weight="700" style="fill:var(--bad)">E5-Mistral 整個單位直接編碼　　23.4%</text><text x="24" y="414" font-size="11.5" font-weight="700" class="t-muted">左側分數為本課範例的 TF-IDF 餘弦值；論文以內積計算相似度。</text></g><g data-from="4" data-to="4"><rect x="24" y="120" width="196" height="74" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="122.0" y="144.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">前 k 個長單位</text><text x="122.0" y="161.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">NQ 取 4 個</text><text x="122.0" y="178.2" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">HotpotQA 取 8 個</text><path d="M220 157 L256 157" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="256" y="120" width="220" height="74" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="366.0" y="144.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">長上下文模型</text><text x="366.0" y="161.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">GPT-4o、Gemini-1.5-Pro</text><text x="366.0" y="178.2" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">一次讀約 30K token</text><path d="M476 157 L512 157" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="512" y="120" width="174" height="74" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="599.0" y="152.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">第一輪</text><text x="599.0" y="169.7" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">先寫長答案</text><path d="M686 157 L722 157" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--muted)"/><rect x="722" y="120" width="174" height="74" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="809.0" y="152.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">第二輪</text><text x="809.0" y="169.7" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">從長答案抽出短答案</text><text x="24" y="236" font-size="12" font-weight="700" style="fill:var(--llm)">檢索器與閱讀器都不需要訓練：第一輪直接提示，第二輪附 8 個範例引導抽取。</text><text x="24" y="264" font-size="12" font-weight="700" style="fill:var(--llm)">論文實驗發現：直接從長上下文抽出短答案常讓表現下降，先寫長答案效果較好。</text><rect x="24" y="290" width="872" height="66" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="460.0" y="318.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">運維情境：讀完 GB-117 群組（約 730 字）後，第一輪的長答案就是完整排查流程，</text><text x="460.0" y="335.6" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">每一步標上出處節次；需要一句話結論時，再做第二輪摘要。</text><text x="24" y="408" font-size="11.5" font-weight="700" class="t-muted">論文設定；運維應用為本課延伸。</text></g><g data-from="5" data-to="5"><text x="24" y="134" font-size="12" font-weight="700" style="fill:var(--warn)">要讓前 k 個單位涵蓋全部 6 步，最少要取幾個（GB-117 題，S = 1000）</text><text x="170" y="160" font-size="11.5" font-weight="700" style="fill:var(--muted)">語料單位數</text><text x="400" y="160" font-size="11.5" font-weight="700" style="fill:var(--muted)">最小 k</text><text x="700" y="160" font-size="11.5" font-weight="700" style="fill:var(--muted)">需讀字數</text><text x="24" y="194" font-size="12" font-weight="700" style="fill:var(--bad)">短片段（一句）</text><rect x="170" y="182" width="150" height="14" rx="2" style="fill:var(--line)"/><rect x="170" y="182" width="150.0" height="14" rx="2" style="fill:var(--muted)"/><text x="328" y="194" font-size="11.5" font-weight="700" style="fill:var(--muted)">40</text><rect x="400" y="182" width="220" height="14" rx="2" style="fill:var(--line)"/><rect x="400" y="182" width="220.0" height="14" rx="2" style="fill:var(--bad)"/><text x="628" y="194" font-size="12" font-weight="700" style="fill:var(--bad)">27</text><rect x="700" y="182" width="120" height="14" rx="2" style="fill:var(--line)"/><rect x="700" y="182" width="106.5" height="14" rx="2" style="fill:var(--muted)"/><text x="828" y="194" font-size="11.5" font-weight="700" style="fill:var(--muted)">1065</text><text x="24" y="244" font-size="12" font-weight="700" style="fill:var(--warn)">整節</text><rect x="170" y="232" width="150" height="14" rx="2" style="fill:var(--line)"/><rect x="170" y="232" width="67.5" height="14" rx="2" style="fill:var(--muted)"/><text x="328" y="244" font-size="11.5" font-weight="700" style="fill:var(--muted)">18</text><rect x="400" y="232" width="220" height="14" rx="2" style="fill:var(--line)"/><rect x="400" y="232" width="97.8" height="14" rx="2" style="fill:var(--warn)"/><text x="628" y="244" font-size="12" font-weight="700" style="fill:var(--warn)">12</text><rect x="700" y="232" width="120" height="14" rx="2" style="fill:var(--line)"/><rect x="700" y="232" width="110.2" height="14" rx="2" style="fill:var(--muted)"/><text x="828" y="244" font-size="11.5" font-weight="700" style="fill:var(--muted)">1102</text><text x="24" y="294" font-size="12" font-weight="700" style="fill:var(--good)">交互參照群組</text><rect x="170" y="282" width="150" height="14" rx="2" style="fill:var(--line)"/><rect x="170" y="282" width="30.0" height="14" rx="2" style="fill:var(--muted)"/><text x="328" y="294" font-size="11.5" font-weight="700" style="fill:var(--muted)">8</text><rect x="400" y="282" width="220" height="14" rx="2" style="fill:var(--line)"/><rect x="400" y="282" width="16.3" height="14" rx="2" style="fill:var(--good)"/><text x="628" y="294" font-size="12" font-weight="700" style="fill:var(--good)">2</text><rect x="700" y="282" width="120" height="14" rx="2" style="fill:var(--line)"/><rect x="700" y="282" width="73.6" height="14" rx="2" style="fill:var(--muted)"/><text x="828" y="294" font-size="11.5" font-weight="700" style="fill:var(--muted)">736</text><text x="24" y="350" font-size="12" font-weight="700" style="fill:var(--warn)">短片段取一般常用的 k = 5，步驟召回是 0 / 6；要湊齊得取到第 27 句，混進大量無關內容。</text><text x="24" y="376" font-size="12" font-weight="700" style="fill:var(--warn)">群組只要 2 個單位；但每個單位變長，真實系統中每題的閱讀量通常比短片段 RAG 多得多。</text><text x="24" y="414" font-size="11.5" font-weight="700" class="t-muted">數字由本頁互動範例實際計算，語料極小，僅供比較趨勢。</text></g><g data-from="6" data-to="6"><rect x="24" y="118" width="426" height="74" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="237.0" y="150.4" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--doc)">NQ：語料 2,200 萬段 → 60 萬個單位</text><text x="237.0" y="168.2" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--doc)">答案召回 AR@1：52.2% → 71.7%</text><rect x="470" y="118" width="426" height="74" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="683.0" y="150.4" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--doc)">HotpotQA：520 萬篇 → 50 萬個單位</text><text x="683.0" y="168.2" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--doc)">答案召回 AR@2：47.8% → 72.5%</text><rect x="24" y="210" width="426" height="74" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="237.0" y="242.4" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">不需任何訓練，GPT-4o 閱讀</text><text x="237.0" y="260.2" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">EM：NQ 62.7%、HotpotQA 64.3%</text><rect x="470" y="210" width="426" height="74" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="683.0" y="242.4" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">非維基語料：每份文件當一個單位</text><text x="683.0" y="260.2" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">F1：Qasper 25.9%、MultiFieldQA 57.5%</text><text x="24" y="330" font-size="12" font-weight="700" style="fill:var(--accent)">作者表示 EM 與全訓練的最佳模型相當；單位越少、越長，檢索越容易命中答案。</text><text x="24" y="356" font-size="12" font-weight="700" style="fill:var(--accent)">HotpotQA 為 dev set，EM 是論文調整過的比對方式；在你的手冊上請用評估集（第 021 堂）驗證。</text><text x="24" y="408" font-size="11.5" font-weight="700" class="t-muted">Jiang 等，LongRAG 技術報告（arXiv 2406.15319），摘要與表 2、表 3。</text></g><g data-from="7" data-to="7"><rect x="24" y="118" width="426" height="86" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="237.0" y="147.6" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">閱讀成本高</text><text x="237.0" y="165.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">每題送約 30K token，</text><text x="237.0" y="183.1" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">費用與延遲都比短片段 RAG 高</text><rect x="470" y="118" width="426" height="86" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="683.0" y="147.6" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">依賴長上下文能力</text><text x="683.0" y="165.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">GPT-4o 表現好；開源的</text><text x="683.0" y="183.1" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">DeepSeek-V2-Chat 明顯下降</text><rect x="24" y="218" width="426" height="86" rx="4" style="fill:var(--panel);stroke:var(--warn);stroke-width:1.6"/><text x="237.0" y="247.6" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">單位不是越多越好</text><text x="237.0" y="265.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">放進太多單位後閱讀表現下降；</text><text x="237.0" y="283.1" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">中段內容也容易被忽略（第 031 堂）</text><rect x="470" y="218" width="426" height="86" rx="4" style="fill:var(--panel);stroke:var(--warn);stroke-width:1.6"/><text x="683.0" y="247.6" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">群組品質靠連結</text><text x="683.0" y="265.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">參照缺漏或寫錯，</text><text x="683.0" y="283.1" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">就會把不相干的節湊在一起</text><text x="24" y="346" font-size="12" font-weight="700" style="fill:var(--accent)">答案若只需要一句話（例如查料號），短片段 RAG 更省；手冊小到放得進上下文時，直接整本讀（第 022 堂）。</text><text x="24" y="408" font-size="11.5" font-weight="700" class="t-muted">前兩項限制摘自論文的實驗與討論。</text></g><g data-from="8"><rect x="24" y="116" width="300" height="96" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="174.0" y="150.6" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">短片段 RAG（k = 5）</text><text x="174.0" y="168.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">撈到工單、舊手冊、概述</text><text x="174.0" y="186.1" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">步驟召回 0 / 6</text><rect x="24" y="226" width="300" height="96" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="174.0" y="260.6" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">LongRAG（群組，k = 2）</text><text x="174.0" y="278.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">一個單位就含 5.3–5.7、9.2</text><text x="174.0" y="296.1" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">步驟召回 6 / 6</text><path d="M324 274 L356 274" class="flow" style="fill:none;stroke-width:1.6;stroke:var(--good)"/><rect x="356" y="116" width="540" height="206" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="372" y="140" font-size="12" font-weight="700" style="fill:var(--good)">GB-117 排查流程（依手冊）</text><text x="372" y="166" font-size="11.5" font-weight="700" style="fill:var(--ink)">0. 停機、鎖定轉子鎖並上鎖掛牌〔9.2〕</text><text x="372" y="191" font-size="11.5" font-weight="700" style="fill:var(--ink)">1. 比對兩支 PT100 讀值，排除感測器故障〔5.3〕</text><text x="372" y="216" font-size="11.5" font-weight="700" style="fill:var(--ink)">2. 檢查油位、濾芯壓差與油冷卻器風扇〔5.4〕</text><text x="372" y="241" font-size="11.5" font-weight="700" style="fill:var(--ink)">3. 調閱高速軸振動頻譜與包絡分析〔5.5〕</text><text x="372" y="266" font-size="11.5" font-weight="700" style="fill:var(--ink)">4. 取油樣送驗磨耗顆粒〔5.6〕</text><text x="372" y="291" font-size="11.5" font-weight="700" style="fill:var(--ink)">5. 以雷射對心儀檢查齒輪箱與發電機對心〔5.7〕</text><text x="24" y="356" font-size="12" font-weight="700" style="fill:var(--good)">把彼此參照的節組成長單位、切片取最高分檢索，再交給長上下文模型讀完：完整流程一次到手。</text><text x="24" y="382" font-size="12" font-weight="700" style="fill:var(--good)">代價是每題閱讀量變大，需要讀得好長文的模型。</text><text x="24" y="412" font-size="11.5" font-weight="700" class="t-muted">範例為虛構；實際作業以原廠手冊與現場規範為準。</text></g>
+</svg>  </div></div>
+
+  <h2>🧩 重點整理</h2>
+  <div class="keypoints">
+    <div class="card"><b>放大檢索單位</b>傳統 RAG 的檢索單位很短（例如維基百科約 100 字詞的段落），語料動輒上千萬段，檢索器必須非常準。LongRAG 把相關文件組成約 <b>4K token</b> 的長單位，單位數大幅減少，只要取前幾個就能涵蓋答案。</div>
+    <div class="card"><b>依關聯組群組</b>論文用維基百科的<b>超連結</b>判斷文件是否相關：依連結數由少到多處理，相連的群組合併後不超過上限 S 就合併。手冊裡對應的是「見 5.4」「作業前依 9.2」這類交互參照。</div>
+    <div class="card"><b>長單位切片取最高分</b>整個長單位直接編碼成一個向量，效果很差；論文改成把單位切成小片段（例如 512 token），用<b>片段相似度的最大值</b>當單位分數，同時保留短片段的檢索精度。</div>
+    <div class="card"><b>交給長上下文模型閱讀</b>取前幾個長單位（約 30K token）交給 GPT-4o 等長上下文模型，先寫長答案、再抽出短答案。召回率提高，但閱讀成本與「中間迷失」風險跟著增加，效果取決於閱讀模型的長文能力。</div>
+  </div>
+
+  <h2>🧪 互動範例：短片段、整節、交互參照群組</h2>
+  <div class="prose"><p>知識庫是虛構的《OW-8 運維手冊》齒輪箱、變流器、發電機、旋角與工安章節，加上 OW-6 舊手冊與一張工單。每一節都切成以句子為單位的小片段，並標出它參照了哪些節。<b>TF-IDF 餘弦相似度在瀏覽器裡真的計算</b>；每題預先標註「完整排查流程」需要的步驟落在哪個片段，檢索結果涵蓋了幾步就是<b>步驟召回率</b>。切換檢索單位、調整 k 與群組上限 S，看看要讀多少字才能拿到完整流程。</p></div>
+  <div class="card demo" id="demo">
+    <div class="chips" id="qs"><button type="button" data-q="0" class="on">GB-117 齒輪箱高速軸軸承過溫</button><button type="button" data-q="1">CV-310 變流器功率模組過溫</button></div>
+    <div class="muted" style="font-size:13px;margin-top:8px">問題：<b id="qtext"></b></div>
+    <div class="row seg" id="unit" style="margin-top:10px"><button type="button" data-v="0">短片段（一句）</button><button type="button" data-v="1">整節</button><button type="button" data-v="2" class="on">交互參照群組（LongRAG）</button></div>
+    <div class="row seg" id="score" style="margin-top:8px"><button type="button" data-v="0" class="on">單位分數＝片段最高分</button><button type="button" data-v="1">整個單位算一個向量</button></div>
+    <label style="font-size:13px;display:block;margin-top:10px">取前 k 個檢索單位：k = <b id="kv"></b>
+      <input type="range" id="k" min="1" max="20" step="1" value="2" style="width:100%"></label>
+    <label style="font-size:13px;display:block;margin-top:6px">群組上限 S = <b id="sv"></b> 字（只影響「交互參照群組」）
+      <input type="range" id="S" min="200" max="1600" step="50" value="1000" style="width:100%"></label>
+    <div id="sum" style="display:grid;gap:8px"></div>
+    <div id="out" style="display:grid;gap:8px"></div>
+  </div>
+
+  <h2>💻 程式範例（Python）</h2>
+  <div class="prose"><p>下面是最小實作：依手冊的交互參照把各節組成不超過 <code>MAX_CHARS</code> 字的群組（論文 Algorithm 1 的簡化版），每個群組切成句子，用<b>句子相似度的最大值</b>當群組分數，取前 <code>K</code> 個群組整段交給模型閱讀。相似度用二字詞集合的餘弦值代替嵌入向量；實務上請換成嵌入模型，並把群組上限調到你的模型讀得好的長度。</p></div>
+<pre class="code"><code><span class="k">import</span> math, re
+<span class="k">import</span> anthropic
+
+client = anthropic.<span class="f">Anthropic</span>()
+MODEL = <span class="s">"claude-sonnet-5"</span>
+<span class="c"># 虛構《OW-8 運維手冊》：節次 → (內文, 參照到的節)</span>
+SECTIONS = {
+    <span class="s">"5.1"</span>: (<span class="s">"齒輪箱概述：高速軸經聯軸器連接發電機，軸承溫度由 PT100 感測器監測。"</span>, []),
+    <span class="s">"5.3"</span>: (<span class="s">"GB-117 高速軸軸承溫度過高：第一步比對同一軸承兩支 PT100 讀值，排除感測器故障。"</span>
+            <span class="s">"確認為真實溫升後依 5.4 至 5.7 排查，作業前依 9.2。"</span>, [<span class="s">"5.4"</span>, <span class="s">"5.5"</span>, <span class="s">"5.6"</span>, <span class="s">"5.7"</span>, <span class="s">"9.2"</span>]),
+    <span class="s">"5.4"</span>: (<span class="s">"潤滑油系統：檢查油位視窗、濾芯壓差指示器與油冷卻器風扇，指示器轉紅就更換濾芯。"</span>, []),
+    <span class="s">"5.5"</span>: (<span class="s">"狀態監測：調閱高速軸振動頻譜與包絡分析，比對軸承缺陷頻率是否出現峰值。"</span>, [<span class="s">"5.6"</span>]),
+    <span class="s">"5.6"</span>: (<span class="s">"油液分析：自回油管取樣閥取油樣，送驗黏度、水分與鐵磁磨耗顆粒。"</span>, [<span class="s">"5.5"</span>]),
+    <span class="s">"5.7"</span>: (<span class="s">"聯軸器與對心：以雷射對心儀檢查齒輪箱與發電機軸對心，超出容許值就調整發電機底座。"</span>, []),
+    <span class="s">"6.3"</span>: (<span class="s">"GN-133 發電機驅動端軸承溫度過高：檢查軸承潤滑脂量與軸承絕緣。"</span>, []),
+    <span class="s">"9.2"</span>: (<span class="s">"傳動鏈作業安全：停機、鎖定轉子鎖並上鎖掛牌（LOTO），取油樣時戴防燙手套。"</span>, []),
+}
+MAX_CHARS, K = <span class="s">400</span>, <span class="s">2</span>
+
+<span class="k">def</span> <span class="f">group</span>(secs, max_chars):
+    links = {s: <span class="f">set</span>(refs) <span class="k">for</span> s, (_, refs) <span class="k">in</span> secs.<span class="f">items</span>()}
+    <span class="k">for</span> s, (_, refs) <span class="k">in</span> secs.<span class="f">items</span>():           <span class="c"># 參照視為雙向連結</span>
+        <span class="k">for</span> r <span class="k">in</span> refs:
+            links[r].<span class="f">add</span>(s)
+    grp = {s: <span class="f">frozenset</span>([s]) <span class="k">for</span> s <span class="k">in</span> secs}
+    size = <span class="k">lambda</span> g: <span class="f">sum</span>(<span class="f">len</span>(secs[s][<span class="s">0</span>]) <span class="k">for</span> s <span class="k">in</span> g)
+    <span class="k">for</span> s <span class="k">in</span> <span class="f">sorted</span>(secs, key=<span class="k">lambda</span> s: <span class="f">len</span>(links[s])):  <span class="c"># 連結數由少到多</span>
+        <span class="k">for</span> r <span class="k">in</span> <span class="f">sorted</span>(links[s]):
+            merged = grp[s] | grp[r]
+            <span class="k">if</span> grp[s] != grp[r] <span class="k">and</span> <span class="f">size</span>(merged) &lt;= max_chars:
+                <span class="k">for</span> x <span class="k">in</span> merged:
+                    grp[x] = merged
+    <span class="k">return</span> <span class="f">sorted</span>(<span class="f">set</span>(grp.<span class="f">values</span>()), key=<span class="f">sorted</span>)
+
+<span class="k">def</span> <span class="f">bigrams</span>(s):
+    <span class="k">return</span> {s[i:i + <span class="s">2</span>] <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="f">len</span>(s) - <span class="s">1</span>)}
+
+<span class="k">def</span> <span class="f">sim</span>(q, d):
+    a, b = <span class="f">bigrams</span>(q), <span class="f">bigrams</span>(d)
+    <span class="k">return</span> <span class="f">len</span>(a &amp; b) / math.<span class="f">sqrt</span>(<span class="f">len</span>(a) * <span class="f">len</span>(b) <span class="k">or</span> <span class="s">1</span>)
+
+<span class="k">def</span> <span class="f">unit_score</span>(q, g):                              <span class="c"># 切成句子，取最高分</span>
+    sents = [x <span class="k">for</span> s <span class="k">in</span> g <span class="k">for</span> x <span class="k">in</span> re.<span class="f">split</span>(<span class="s">"[。：]"</span>, SECTIONS[s][<span class="s">0</span>]) <span class="k">if</span> x]
+    <span class="k">return</span> <span class="f">max</span>(<span class="f">sim</span>(q, x) <span class="k">for</span> x <span class="k">in</span> sents)
+
+<span class="k">def</span> <span class="f">long_rag</span>(q):
+    units = <span class="f">group</span>(SECTIONS, MAX_CHARS)
+    top = <span class="f">sorted</span>(units, key=<span class="k">lambda</span> g: -<span class="f">unit_score</span>(q, g))[:K]
+    <span class="k">for</span> g <span class="k">in</span> top:
+        <span class="f">print</span>(<span class="s">f"{unit_score(q, g):.2f}"</span>, <span class="f">sorted</span>(g))
+    context = <span class="s">"\n\n"</span>.<span class="f">join</span>(<span class="s">f"[{s}] {SECTIONS[s][0]}"</span> <span class="k">for</span> g <span class="k">in</span> top <span class="k">for</span> s <span class="k">in</span> <span class="f">sorted</span>(g))
+    msg = client.messages.<span class="f">create</span>(model=MODEL, max_tokens=<span class="s">800</span>, messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>:
+        <span class="s">f"以下是手冊章節：\n{context}\n\n問題：{q}\n"</span>
+        <span class="s">"請依序列出完整排查步驟，每一步標註出處節次；手冊沒寫的不要補。"</span>}])
+    <span class="k">return</span> msg.content[<span class="s">0</span>].text
+
+<span class="f">print</span>(<span class="f">long_rag</span>(<span class="s">"WTG-17 出現 GB-117 高速軸軸承溫度過高，完整排查流程是什麼？"</span>))</code></pre>
+  <div class="prose"><p>執行時可以把 <code>MAX_CHARS</code> 改小（例如 120），群組只剩 5.3＋5.4，<code>K = 2</code> 拿到的是這一組加上不相干的 6.3，模型列出的步驟就會缺一大截。論文的閱讀階段分兩輪：先讓模型寫出長答案，再請它從長答案抽出短答案；運維情境通常要的就是完整步驟，第一輪即可。</p></div>
+
+  <h2>⚖️ 與前面課程的比較</h2>
+  <table class="cmp">
+    <tr><th></th><th>一般 RAG（第 001 堂）</th><th>父文件檢索（第 008 堂）</th><th>RAPTOR（第 016 堂）</th><th>整本放進長上下文（第 022 堂）</th><th>LongRAG</th></tr>
+    <tr><th>檢索單位</th><td>短片段</td><td>用小片段比對，回傳所屬的大段落</td><td>片段＋多層摘要節點</td><td>不檢索，整份文件</td><td>依關聯組成的長群組（約 4K token）</td></tr>
+    <tr><th>如何決定「放在一起」</th><td>固定長度切塊</td><td>文件原本的段落結構</td><td>向量分群後再摘要</td><td>—</td><td>文件間的連結／交互參照</td></tr>
+    <tr><th>跨節的步驟</th><td>常被切散、漏掉</td><td>只救得回同一段落內的</td><td>靠摘要涵蓋，細節可能流失</td><td>都在，但可能讀漏中間</td><td>有參照關係的節會被放進同一單位</td></tr>
+    <tr><th>閱讀成本</th><td>低（幾段短文）</td><td>中</td><td>中</td><td>最高，每題整份</td><td>高（數萬 token），但遠小於整份語料</td></tr>
+    <tr><th>前置作業</th><td>切塊、嵌入</td><td>兩層切塊</td><td>分群、多次呼叫 LLM 摘要</td><td>無</td><td>建立連結圖、分組；不需訓練</td></tr>
+    <tr><th>適用情境</th><td>答案集中在一小段</td><td>片段太短看不懂上下文</td><td>需要整體概括的問題</td><td>語料小到放得進上下文</td><td>答案散在彼此參照的多節，且有好的長上下文模型</td></tr>
+  </table>
+
+  <h2>⚠️ LongRAG 常見的坑 / 何時不該用</h2>
+  <div class="prose">
+    <ul>
+      <li><b>閱讀模型撐不住長文</b>：論文中 GPT-4o、Gemini-1.5-Pro 讀約 30K token 表現好，換成開源的 DeepSeek-V2-Chat 就明顯下降，作者也承認開源模型在這個框架下「還有很長的路要走」。換模型前先用評估集（第 021 堂）量一次。</li>
+      <li><b>不要把整個長單位編碼成一個向量</b>：互動範例切到「整個單位算一個向量」，GB-117 的群組被一大堆潤滑、對心、安全的字詞稀釋，排名會掉到概述與舊手冊後面。論文表 4 也顯示直接編碼整個群組的召回率遠低於切片取最高分。</li>
+      <li><b>群組不是越大越好</b>：S 拉到最大，齒輪箱、變流器的群組可能和其他章節併在一起，模型要讀的字數變多，無關內容也變多；論文也觀察到放進太多單位後，閱讀表現反而下降。上下文中段的內容容易被忽略，見第 031 堂。</li>
+      <li><b>連結品質決定群組品質</b>：手冊沒有交互參照、或參照寫錯時，群組只會把不相干的節湊在一起。可以改用章節結構、同一告警代碼或文件相似度來組群（論文也提到可用詞頻或資料集結構），但都要人工抽查。</li>
+      <li><b>成本與延遲</b>：每題送數萬 token，費用與延遲都比短片段高；同一群組常被重複讀，可搭配提示快取（prompt caching）。問題只需要一句話就能回答（例如查料號）時，用短片段檢索就夠了。</li>
+      <li><b>何時不該用</b>：整份手冊小到能直接放進上下文時，不必檢索（第 022 堂）；答案需要跨越沒有參照關係的文件（例如工單＋料號表），群組幫不上忙，請用多跳方法（第 034、042 堂）。</li>
+    </ul>
+    <div class="callout warn">風場、機型、手冊內容、告警代碼、工單與數據皆為虛構，實際作業以原廠手冊與現場規範為準。互動範例的「步驟召回率」依預先標註的片段計算，不是真實 LLM 輸出。</div>
+    <p class="muted" style="font-size:13px">延伸閱讀：Jiang、Ma、Chen，〈<a href="https://arxiv.org/abs/2406.15319">LongRAG: Enhancing Retrieval-Augmented Generation with Long-context LLMs</a>〉（arXiv:2406.15319，技術報告）；程式碼 <a href="https://github.com/TIGER-AI-Lab/LongRAG">TIGER-AI-Lab/LongRAG</a>。</p>
+  </div>
+
+  <h2>📝 小測驗</h2>
+  <div class="quiz card" data-answer="1">
+    <p><b>LongRAG 把檢索單位放大到約 4K token，主要想解決什麼問題？</b></p>
+    <button class="opt">A. 讓向量資料庫的每個向量維度變大，提高精度</button>
+    <button class="opt">B. 短單位數量龐大、檢索器負擔太重，且答案常被切散在多個片段；放大單位後只要取前幾個就能涵蓋答案</button>
+    <button class="opt">C. 讓閱讀模型讀得更少，降低每題的 token 成本</button>
+    <div class="why">短單位讓「檢索器很重、閱讀器很輕」。LongRAG 反過來：單位變長、數量變少（NQ 從 2,200 萬段降到 60 萬個單位），檢索變簡單，把更多工作交給長上下文閱讀模型；代價是閱讀的 token 變多。</div>
+  </div>
+  <div class="quiz card" data-answer="0">
+    <p><b>長檢索單位很難直接編成一個好向量，論文怎麼計算問題與長單位的相似度？</b></p>
+    <button class="opt">A. 把長單位切成小片段，取片段相似度的最大值當作單位分數</button>
+    <button class="opt">B. 只用長單位的標題計算相似度</button>
+    <button class="opt">C. 把所有片段的分數加總，片段越多分數越高</button>
+    <div class="why">論文用切片取最大值近似長單位的相似度（例如 512 token 的片段）；直接把整個群組編碼成一個向量，召回率明顯較差。加總會讓長單位不公平地佔優勢。</div>
+  </div>
+
+  <nav class="pager" data-slug="longrag"></nav>
+</main>
+
+<footer><div class="wrap">RAG 動畫教室 · 每天一堂，用動畫看懂一種 RAG 技術 · <a href="https://github.com/dofliu/ragTutor">GitHub</a><br>國立勤益科技大學 智慧自動化工程系 劉瑞弘老師研究室</div></footer>
+<script>
+RagTutor.player({ el:'#p1', interval:8000, steps:[
+  { title:'短片段：完整流程被切散', text:'技師要 <b>GB-117</b> 的完整排查流程。手冊切成一句一段後，前 5 名是工單、OW-6 舊手冊與概述：它們的用詞最像問題，真正的六個步驟散在 5.3–5.7 與 9.2，<b>步驟召回 0 / 6</b>。' },
+  { title:'短單位讓檢索器負擔太重', text:'傳統 RAG 的單位很短，NQ 的維基語料約 <b>2,200 萬段</b>，檢索器必須把每個需要的片段都排進前幾名。<b>LongRAG</b> 反過來：單位放大到約 <b>4K token</b>、數量降到約 60 萬，把工作移給長上下文閱讀器。' },
+  { title:'依交互參照組成長單位', text:'論文用維基百科的<b>超連結</b>判斷相關；手冊裡就是「依 5.4 至 5.7 排查」「作業前依 9.2」。依連結數由少到多處理，相連群組合併後不超過上限 <b>S</b> 才合併，GB-117 的各節就被組在一起。' },
+  { title:'切片段，取最高分', text:'長單位直接編成一個向量會被稀釋。論文把單位切成小片段，用<b>片段相似度的最大值</b>當單位分數：群組以 0.360 排第 2；整個單位算一個向量只有 0.162。論文表 4 也是切片取最大值最好。' },
+  { title:'長閱讀器', text:'取前幾個長單位（NQ 取 4 個、HotpotQA 取 8 個，約 <b>30K token</b>）交給 GPT-4o 等長上下文模型，不需訓練。先寫<b>長答案</b>，再從長答案抽出<b>短答案</b>；運維情境的長答案就是完整流程。' },
+  { title:'互動範例：湊齊 6 步要多少單位', text:'同一份迷你語料：短片段要取到 <b>k = 27</b> 才湊齊 6 步，整節要 12 節，<b>交互參照群組只要 2 個</b>。真實系統裡長單位的閱讀量通常遠大於短片段，這是 LongRAG 用成本換召回的取捨。' },
+  { title:'論文的數字', text:'NQ 語料從 2,200 萬段降到 60 萬個單位，答案召回 AR@1 從 <b>52.2% 提高到 71.7%</b>；HotpotQA AR@2 從 47.8% 到 72.5%。不需訓練，GPT-4o 閱讀的 EM 為 62.7% 與 64.3%。' },
+  { title:'代價與限制', text:'每題送約 30K token，<b>費用與延遲</b>都較高；效果<b>依賴閱讀模型的長文能力</b>，開源模型明顯下降；單位放太多反而變差；群組品質取決於交互參照是否正確。' },
+  { title:'結果', text:'取 <b>2 個群組</b>就涵蓋 5.3–5.7 與 9.2，模型讀完寫出含安全程序、感測器、潤滑、振動、油液、對心的<b>完整排查流程</b>，每步附出處。代價是閱讀量變大、需要好的長上下文模型。' }
+]});
+
+(function(){
+  const { rt } = RagTutor;
+  const $ = s => document.querySelector(s);
+  const esc = RagTutor.escapeHtml;
+  /* 虛構手冊：每節切成句子片段；f 標註這個片段是哪一題的哪一個必要步驟；refs 為交互參照 */
+  const SECS = [
+    { id:'5.1', src:'OW-8 手冊 5.1 齒輪箱概述', refs:[], c:[
+      { t:'《OW-8 運維手冊》5.1 齒輪箱概述：齒輪箱由一級行星齒輪與兩級平行軸齒輪組成，高速軸經聯軸器連接發電機。' },
+      { t:'高速軸軸承溫度與齒輪油溫度由 PT100 溫度感測器監測，溫度過高時控制器依序觸發告警並降載。' } ] },
+    { id:'5.2', src:'OW-8 手冊 5.2 GB-121', refs:['5.4'], c:[
+      { t:'《OW-8 運維手冊》5.2 GB-121 齒輪油溫度過高：油池溫度超過設定門檻時觸發，風機自動降載。' },
+      { t:'油溫過高多與油冷卻器或環境溫度有關，排查方式見 5.4。' } ] },
+    { id:'5.3', src:'OW-8 手冊 5.3 GB-117', refs:['5.4','5.5','5.6','5.7','9.2'], c:[
+      { t:'《OW-8 運維手冊》5.3 GB-117 齒輪箱高速軸軸承溫度過高：軸承溫度超過設定門檻時觸發，風機自動降載。' },
+      { t:'第一步比對同一軸承兩支 PT100 的讀值與相鄰軸承溫度，排除感測器或接線故障。', f:[0,0] },
+      { t:'確認為真實溫升後，依 5.4 至 5.7 逐項排查；登機作業前依 9.2 執行安全程序。' } ] },
+    { id:'5.4', src:'OW-8 手冊 5.4 潤滑油系統', refs:[], c:[
+      { t:'《OW-8 運維手冊》5.4 潤滑油系統：齒輪箱以強制潤滑把齒輪油送到各級齒輪與軸承。' },
+      { t:'檢查油位視窗、濾芯壓差指示器與油冷卻器風扇；壓差指示器轉紅時更換濾芯。', f:[0,1] },
+      { t:'油路堵塞或冷卻不良會讓供油不足，是溫升最常見的原因。' } ] },
+    { id:'5.5', src:'OW-8 手冊 5.5 狀態監測', refs:['5.6'], c:[
+      { t:'《OW-8 運維手冊》5.5 狀態監測：CMS 在齒輪箱各級裝有加速度計，持續記錄振動。' },
+      { t:'調閱近 30 天的振動頻譜與包絡分析，比對外環、內環與滾動體缺陷頻率是否出現峰值。', f:[0,2] },
+      { t:'頻譜異常時應同時安排 5.6 的油液分析交叉確認。' } ] },
+    { id:'5.6', src:'OW-8 手冊 5.6 油液分析', refs:['5.5'], c:[
+      { t:'《OW-8 運維手冊》5.6 油液分析：' },
+      { t:'自回油管取樣閥取油樣，送驗黏度、水分與鐵磁磨耗顆粒數。', f:[0,3] },
+      { t:'磨耗顆粒持續上升代表齒輪或滾動體磨耗，應排定內視鏡檢查。' } ] },
+    { id:'5.7', src:'OW-8 手冊 5.7 聯軸器與對心', refs:[], c:[
+      { t:'《OW-8 運維手冊》5.7 聯軸器與對心：' },
+      { t:'以雷射對心儀檢查齒輪箱與發電機軸的對心，偏差超出表 5-7 容許值時調整發電機底座。', f:[0,4] },
+      { t:'對心不良會增加附加負載，造成局部溫升與異常磨耗。' } ] },
+    { id:'9.2', src:'工安規範 9.2 傳動鏈作業', refs:[], c:[
+      { t:'《OW-8 運維手冊》9.2 傳動鏈作業安全：' },
+      { t:'停機、鎖定轉子鎖並執行上鎖掛牌（LOTO）後，才可接近聯軸器與齒輪箱。', f:[0,5] },
+      { t:'剛停機時齒輪油仍高溫，取油樣與拆檢時須戴防燙手套。' } ] },
+    { id:'6.3', src:'OW-8 手冊 6.3 GN-133', refs:[], c:[
+      { t:'《OW-8 運維手冊》6.3 GN-133 發電機驅動端軸承溫度過高：檢查軸承潤滑脂量與排脂口是否堵塞。' },
+      { t:'發電機軸承溫度過高且伴隨電蝕痕跡時，檢查軸承絕緣與接地碳刷。' } ] },
+    { id:'OW6', src:'OW-6 舊版手冊 GB-117', refs:[], c:[
+      { t:'《OW-6 舊版手冊》GB-117 高速軸軸承溫度過高：OW-6 齒輪箱為油浴潤滑，先補充齒輪油到油位上限。' } ] },
+    { id:'WO', src:'工單 WO-2026-0388', refs:[], c:[
+      { t:'維修工單 WO-2026-0388：WTG-17 出現 GB-117 高速軸軸承溫度過高，更換濾芯後溫度恢復正常。' } ] },
+    { id:'4.3', src:'OW-8 手冊 4.3 PT-203', refs:[], c:[
+      { t:'《OW-8 運維手冊》4.3 PT-203 旋角馬達過溫：檢查旋角馬達散熱風扇與煞車是否拖滯。' } ] },
+    { id:'7.1', src:'OW-8 手冊 7.1 變流器概述', refs:[], c:[
+      { t:'《OW-8 運維手冊》7.1 變流器概述：變流器由機側與網側功率模組、直流鏈電容與控制板組成。' },
+      { t:'功率模組以水冷散熱，冷卻液由泵送經機艙外部散熱器。' } ] },
+    { id:'7.3', src:'OW-8 手冊 7.3 CV-310', refs:['7.4','7.5','7.6','9.3'], c:[
+      { t:'《OW-8 運維手冊》7.3 CV-310 變流器功率模組過溫：模組溫度超過設定門檻時觸發，變流器限制輸出功率。' },
+      { t:'第一步調閱功率模組溫度趨勢，確認過溫是否與高負載或高環境溫度同時發生。', f:[1,0] },
+      { t:'依 7.4 至 7.6 逐項排查；開櫃作業前依 9.3 執行電氣安全程序。' } ] },
+    { id:'7.4', src:'OW-8 手冊 7.4 冷卻液系統', refs:['7.5'], c:[
+      { t:'《OW-8 運維手冊》7.4 冷卻液系統：' },
+      { t:'檢查冷卻液泵運轉電流、管路流量與膨脹槽液位，流量低於表 7-4 下限時檢查泵與管路是否堵塞。', f:[1,1] } ] },
+    { id:'7.5', src:'OW-8 手冊 7.5 外部散熱器', refs:[], c:[
+      { t:'《OW-8 運維手冊》7.5 外部散熱器：' },
+      { t:'清潔機艙外部散熱器鰭片與進風濾網，鹽霧積污會降低散熱能力。', f:[1,2] } ] },
+    { id:'7.6', src:'OW-8 手冊 7.6 功率模組', refs:[], c:[
+      { t:'《OW-8 運維手冊》7.6 功率模組：' },
+      { t:'量測模組溫度感測器阻值，並檢查模組與散熱板之間的導熱膏是否乾裂。', f:[1,3] } ] },
+    { id:'9.3', src:'工安規範 9.3 電氣作業', refs:[], c:[
+      { t:'《OW-8 運維手冊》9.3 電氣作業安全：' },
+      { t:'斷開主斷路器並上鎖掛牌，等待直流鏈電容放電，以電表確認無電壓後才可開櫃。', f:[1,4] } ] }
+  ];
+  const QS = [
+    { q:'WTG-17 出現 GB-117 齒輪箱高速軸軸承溫度過高，完整的排查流程是什麼？',
+      steps:['比對 PT100 讀值（5.3）','潤滑油系統（5.4）','CMS 振動頻譜（5.5）','油液分析（5.6）','聯軸器對心（5.7）','轉子鎖與 LOTO（9.2）'] },
+    { q:'WTG-08 出現 CV-310 變流器功率模組過溫，完整的排查流程是什麼？',
+      steps:['調閱溫度趨勢（7.3）','冷卻液泵與流量（7.4）','散熱器與濾網（7.5）','模組感測器與導熱膏（7.6）','電氣 LOTO 與放電（9.3）'] }
+  ];
+  /* 攤平成片段 */
+  const CH = [];
+  SECS.forEach((s, si) => s.c.forEach(c => CH.push({ si, t:c.t, f:c.f })));
+  const idx = rt.buildIndex(CH.map(c => ({ text:c.t })));
+  const secText = si => SECS[si].c.map(c => c.t).join('');
+  const secLen = si => secText(si).length;
+
+  /* LongRAG Algorithm 1（簡化）：連結數由少到多，相連群組合併後不超過 S 就合併 */
+  function groups(S){
+    const n = SECS.length, id2i = {}; SECS.forEach((s, i) => id2i[s.id] = i);
+    const links = SECS.map(() => new Set());
+    SECS.forEach((s, i) => s.refs.forEach(r => { links[i].add(id2i[r]); links[id2i[r]].add(i); }));
+    const g = SECS.map((_, i) => [i]);
+    const size = a => a.reduce((x, i) => x + secLen(i), 0);
+    const order = SECS.map((_, i) => i).sort((a, b) => links[a].size - links[b].size || a - b);
+    order.forEach(i => [...links[i]].sort((a, b) => a - b).forEach(j => {
+      if(g[i] === g[j]) return;
+      const m = g[i].concat(g[j]).sort((a, b) => a - b);
+      if(size(m) <= S) m.forEach(x => g[x] = m);
+    }));
+    return [...new Set(g)];
+  }
+  function units(mode, S){
+    if(mode === 0) return CH.map((c, ci) => ({ ch:[ci], label: SECS[c.si].src }));
+    const gs = mode === 1 ? SECS.map((_, i) => [i]) : groups(S);
+    return gs.map(g => ({ ch: CH.map((c, ci) => g.includes(c.si) ? ci : -1).filter(x => x >= 0),
+      label: g.length === 1 ? SECS[g[0]].src : '群組：' + g.map(i => SECS[i].id).join('＋'), secs:g }));
+  }
+  function rank(Q, us, scoreMode){
+    const qv = idx.vec(rt.tokenize(Q.q));
+    const cs = CH.map((_, ci) => rt.cosine(qv, idx.vecs[ci]));
+    return us.map((u, ui) => {
+      const text = u.ch.map(ci => CH[ci].t).join('');
+      let s, best = u.ch[0];
+      if(scoreMode === 0 || u.ch.length === 1){ u.ch.forEach(ci => { if(cs[ci] > cs[best]) best = ci; }); s = cs[best]; }
+      else s = rt.cosine(qv, idx.vec(rt.tokenize(text)));
+      return { ui, u, s, best, text };
+    }).sort((a, b) => b.s - a.s);
+  }
+  const covered = (qi, hits) => QS[qi].steps.map((_, k) => hits.some(h => h.u.ch.some(ci => CH[ci].f && CH[ci].f[0] === qi && CH[ci].f[1] === k)));
+  function minK(qi, mode, S, scoreMode){
+    const r = rank(QS[qi], units(mode, S), scoreMode);
+    for(let k = 1; k <= r.length; k++){
+      const hits = r.slice(0, k);
+      if(covered(qi, hits).every(Boolean)) return { k, chars: hits.reduce((a, h) => a + h.text.length, 0) };
+    }
+    return null;
+  }
+
+  let qi = 0, mode = 2, scoreMode = 0;
+  function run(){
+    const Q = QS[qi], k = +$('#k').value, S = +$('#S').value;
+    $('#kv').textContent = k; $('#sv').textContent = S; $('#qtext').textContent = Q.q;
+    const us = units(mode, S), r = rank(Q, us, scoreMode), hits = r.slice(0, k);
+    const cov = covered(qi, hits), nCov = cov.filter(Boolean).length;
+    const chars = hits.reduce((a, h) => a + h.text.length, 0);
+    const MODES = ['短片段（一句）', '整節', '交互參照群組'];
+    const rows = [0, 1, 2].map(m => {
+      const mk = minK(qi, m, S, scoreMode), n = units(m, S).length;
+      return '<tr' + (m === mode ? ' style="font-weight:700"' : '') + '><td>' + MODES[m] + '</td><td>' + n + '</td><td>' + (mk ? mk.k : '—') + '</td><td>' + (mk ? mk.chars : '—') + '</td></tr>';
+    }).join('');
+    $('#sum').innerHTML =
+      '<div class="hit ' + (nCov === cov.length ? 'top' : '') + '"><div class="meta"><span>目前：' + MODES[mode] + '｜語料共 ' + us.length + ' 個檢索單位｜取前 ' + k + ' 個</span></div>' +
+      '<div style="font-size:14px;margin-top:6px">步驟召回：<b style="color:var(--' + (nCov === cov.length ? 'good' : 'bad') + ')">' + nCov + ' / ' + cov.length + '</b>｜交給模型閱讀約 <b>' + chars + '</b> 字</div>' +
+      '<div style="font-size:12.5px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px">' + Q.steps.map((s, i) => '<span style="color:var(--' + (cov[i] ? 'good' : 'bad') + ')">' + (cov[i] ? '✔ ' : '✘ ') + esc(s) + '</span>').join('') + '</div></div>' +
+      '<div class="hit"><div class="meta"><span>三種檢索單位：涵蓋全部步驟所需的最小 k（' + (scoreMode ? '整個單位一個向量' : '片段最高分') + '，S = ' + S + '）</span></div>' +
+      '<table class="cmp" style="margin:6px 0 0;font-size:13px"><tr><th>檢索單位</th><th>單位數</th><th>最小 k</th><th>需讀字數</th></tr>' + rows + '</table></div>';
+    $('#out').innerHTML = hits.map((h, r) => {
+      const body = h.u.ch.map((ci, j) => {
+        const c = CH[ci], br = j && CH[h.u.ch[j - 1]].si !== c.si ? '<br>' : '', need = c.f && c.f[0] === qi;
+        const style = ci === h.best && (scoreMode === 0 || h.u.ch.length === 1) ? 'background:var(--soft);' : '';
+        return br + '<span style="' + style + (need ? 'color:var(--good);font-weight:700' : '') + '">' + rt.highlight(c.t, Q.q) + '</span>';
+      }).join('');
+      return '<div class="hit"><div class="meta"><span>#' + (r + 1) + '　' + esc(h.u.label) + '</span><span>s = ' + h.s.toFixed(3) + '｜' + h.text.length + ' 字</span></div>' +
+        '<div style="font-size:13.5px;margin-top:4px;max-height:9.5em;overflow:auto">' + body + '</div></div>';
+    }).join('') + '<div class="muted" style="font-size:12.5px">綠色粗體：題目需要的步驟；灰底：決定單位分數的最高分片段。</div>';
+    window.__demo.last = { nCov, total:cov.length, chars, n:us.length, top:hits.map(h => h.u.label), s:hits.map(h => +h.s.toFixed(3)),
+      minK:[0, 1, 2].map(m => minK(qi, m, S, scoreMode)) };
+  }
+  window.__demo = { run, groups:S => groups(S).map(g => g.map(i => SECS[i].id)), set(q, m, sm, k, S){ qi = q; mode = m; scoreMode = sm; $('#k').value = k; $('#S').value = S; run(); } };
+  $('#k').addEventListener('input', run);
+  $('#S').addEventListener('input', run);
+  const seg = (sel, fn) => document.querySelectorAll(sel + ' button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll(sel + ' button').forEach(x => x.classList.toggle('on', x === b)); fn(b); run();
+  }));
+  seg('#qs', b => { qi = +b.dataset.q; });
+  seg('#unit', b => { mode = +b.dataset.v; });
+  seg('#score', b => { scoreMode = +b.dataset.v; });
+  run();
+})();
+</script>
+</body>
+</html>
