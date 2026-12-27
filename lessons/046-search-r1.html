@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search-R1：用強化學習訓練模型邊推理邊搜尋｜RAG 動畫教室</title>
+<meta name="description" content="用動畫與互動範例認識 Search-R1：只以最終答案對錯給獎勵，讓模型自己學會何時搜尋、查什麼、何時作答；在瀏覽器裡實際訓練一個迷你策略，觀察搜尋次數與猜答案的陷阱。">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/lesson.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span>RAG <b>動畫教室</b></span></a>
+  <nav><a href="../index.html#lessons">所有課程</a><a href="../index.html#roadmap">路線圖</a><button class="theme-btn" type="button">◐ 主題</button></nav>
+</div></header>
+
+<main class="wrap">
+  <p style="margin-top:28px"><span class="tag">第 046 堂</span><span class="tag lv3">高階</span><span class="tag">約 16 分鐘</span></p>
+  <h1>Search-R1：用強化學習訓練模型邊推理邊搜尋</h1>
+
+  <p class="lead">值班人員問：「WTG-31 的 PT-205 是否與上週更換的備品批號有關？」要先從工單查到批號，才能拿批號去查技術通報。用提示詞請模型「需要時就搜尋」，它可能太早作答，也可能一直重複同樣的查詢，因為沒有人訓練過它怎麼搜尋。<b>Search-R1</b> 用<b>強化學習（reinforcement learning, RL）</b>讓模型反覆嘗試，只以「最後答案對不對」給分，從中學會何時搜尋、查什麼、何時作答。</p>
+
+  <h2>🎬 動畫：從只查一次，到自己學會查兩跳</h2>
+  <div class="player" id="p1"><div class="stage">
+<svg viewBox="0 0 920 430" role="img" aria-label="Search-R1 動畫：只查一次：拿到工單，缺了關鍵的下一跳；用提示詞教模型搜尋：會用工具，但沒學過怎麼用好；一條軌跡的樣子：想、查、讀，交替進行；產生軌跡的迴圈：最多行動 B 次；獎勵只看最後答案，好壞由同一組互相比較；遮罩檢索內容：只訓練模型自己寫的字；在瀏覽器裡真的訓練一個迷你策略；論文的數字：七個問答資料集的平均 EM；代價與限制；結果：自己查了兩次，帶著證據回答"><rect x="24" y="18" width="872" height="40" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="460" y="42.5" font-size="12.5" font-weight="700" text-anchor="middle" style="fill:var(--query)">值班人員：WTG-31 的 PT-205 旋角馬達煞車異常，是否與上週更換的備品批號有關？</text><rect x="8" y="76" width="904" height="344" rx="14" style="fill:none;stroke:var(--line);stroke-dasharray:4 5"/>
+<g data-from="0" data-to="0"><text x="30" y="98" font-size="13" font-weight="700" style="fill:var(--bad)">① 只查一次：拿到工單，缺了關鍵的下一跳</text><text x="24" y="134" font-size="12" font-weight="700" style="fill:var(--muted)">整句問題照抄去檢索，取前 3 段</text><rect x="24" y="148" width="440" height="32" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="36" y="169" font-size="12" font-weight="700" style="fill:var(--doc)">1. 工單 WO-2026-1187：WTG-31 更換煞車，批號 B2611</text><rect x="24" y="190" width="440" height="32" rx="4" style="fill:var(--panel);stroke:var(--muted);stroke-width:1.6"/><text x="36" y="211" font-size="12" font-weight="700" style="fill:var(--muted)">2. 工單 WO-2026-1172：WTG-08 更換煞車，批號 B2607</text><rect x="24" y="232" width="440" height="32" rx="4" style="fill:var(--panel);stroke:var(--muted);stroke-width:1.6"/><text x="36" y="253" font-size="12" font-weight="700" style="fill:var(--muted)">3. 工單 WO-2026-1145：WTG-12 更換煞車，批號 B2608</text><path d="M464 164 L520 164" class="flow" style="stroke:var(--bad);stroke-width:1.8"/><rect x="520" y="146" width="376" height="38" rx="4" style="fill:var(--panel);stroke:var(--warn);stroke-width:1.6;stroke-dasharray:5 4"/><text x="708" y="169.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">批號 B2611 有沒有問題？答案在技術通報裡</text><rect x="520" y="198" width="376" height="64" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="708" y="225.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">TN-2026-018：批號 B2611 氣隙超出公差</text><text x="708" y="243.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">沒有被查到</text><rect x="24" y="296" width="872" height="76" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="40" y="322" font-size="12.5" font-weight="700" style="fill:var(--bad)">模型沒有證據，只好猜「有關」：</text><text x="40" y="350" font-size="12.5" font-weight="700" style="fill:var(--bad)">WTG-31 剛好猜對；同樣的問題換成 WTG-08（批號抽驗合格），就猜錯了。</text><text x="24" y="410" font-size="11.5" font-weight="700" style="fill:var(--muted)">檢索結果為本課互動範例實際計算（TF-IDF，k = 3）；風場、工單、批號皆為虛構。</text></g>
+<g data-from="1" data-to="1"><text x="30" y="98" font-size="13" font-weight="700" style="fill:var(--bad)">② 用提示詞教模型搜尋：會用工具，但沒學過怎麼用好</text><rect x="24" y="128" width="250" height="70" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="149" y="158.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--llm)">提示詞：「需要時</text><text x="149" y="176.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--llm)">請呼叫搜尋工具」</text><path d="M274 163 L326 163" class="flow" style="stroke:var(--muted);stroke-width:1.8"/><rect x="326" y="128" width="570" height="70" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="611" y="158.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--llm)">模型自己決定：要不要查、查什麼、何時停</text><text x="611" y="176.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--llm)">從來沒有因為「查對了」或「查錯了」而被調整過</text><rect x="24" y="222" width="276" height="92" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="162" y="254.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">太早作答</text><text x="162" y="272.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">一段都沒查，或只查到</text><text x="162" y="290.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">工單就直接回答</text><rect x="322" y="222" width="276" height="92" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="460" y="254.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">查詢寫得差</text><text x="460" y="272.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">把整句問題原封不動</text><text x="460" y="290.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">再丟一次，結果相同</text><rect x="620" y="222" width="276" height="92" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6;stroke-dasharray:5 4"/><text x="758" y="254.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">格式出錯</text><text x="758" y="272.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">沒有寫出合法標籤，</text><text x="758" y="290.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">白白用掉一次行動</text><text x="24" y="350" font-size="12" font-weight="700" style="fill:var(--warn)">另一條路是監督式微調（Toolformer 等），但需要大量標註好的搜尋軌跡，不容易取得。</text><text x="24" y="376" font-size="12" font-weight="700" style="fill:var(--accent)">Search-R1 的想法：不標註軌跡，讓模型自己試，只告訴它最後答對了沒有。</text><text x="24" y="410" font-size="11.5" font-weight="700" style="fill:var(--muted)">IRCoT（第 034 堂）、Agentic RAG（第 019 堂）屬於以提示詞驅動的做法。</text></g>
+<g data-from="2" data-to="2"><text x="30" y="98" font-size="13" font-weight="700" style="fill:var(--query)">③ 一條軌跡的樣子：想、查、讀，交替進行</text><rect x="24" y="116" width="600" height="29" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="36" y="135" font-size="12" font-weight="700" style="fill:var(--llm)" font-family="var(--mono)">&lt;think&gt;</text><text x="160" y="135" font-size="12" font-weight="700" style="fill:var(--ink)">要先知道 WTG-31 上週換了哪個批號</text><rect x="24" y="152" width="600" height="29" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="36" y="171" font-size="12" font-weight="700" style="fill:var(--query)" font-family="var(--mono)">&lt;search&gt;</text><text x="160" y="171" font-size="12" font-weight="700" style="fill:var(--ink)">WTG-31 更換 維修工單 備品批號</text><rect x="24" y="188" width="600" height="29" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="36" y="207" font-size="12" font-weight="700" style="fill:var(--doc)" font-family="var(--mono)">&lt;information&gt;</text><text x="160" y="207" font-size="12" font-weight="700" style="fill:var(--ink)">WO-2026-1187：更換煞車總成，批號 B2611</text><rect x="24" y="224" width="600" height="29" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="36" y="243" font-size="12" font-weight="700" style="fill:var(--llm)" font-family="var(--mono)">&lt;think&gt;</text><text x="160" y="243" font-size="12" font-weight="700" style="fill:var(--ink)">有批號了，再查這個批號有沒有品質問題</text><rect x="24" y="260" width="600" height="29" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="36" y="279" font-size="12" font-weight="700" style="fill:var(--query)" font-family="var(--mono)">&lt;search&gt;</text><text x="160" y="279" font-size="12" font-weight="700" style="fill:var(--ink)">煞車總成批號 B2611 技術通報 抽驗報告</text><rect x="24" y="296" width="600" height="29" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="36" y="315" font-size="12" font-weight="700" style="fill:var(--doc)" font-family="var(--mono)">&lt;information&gt;</text><text x="160" y="315" font-size="12" font-weight="700" style="fill:var(--ink)">TN-2026-018：批號 B2611 氣隙超出公差</text><rect x="24" y="332" width="600" height="29" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="36" y="351" font-size="12" font-weight="700" style="fill:var(--good)" font-family="var(--mono)">&lt;answer&gt;</text><text x="160" y="351" font-size="12" font-weight="700" style="fill:var(--ink)">有關</text><rect x="650" y="116" width="246" height="62" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="773" y="142.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--llm)">模型生成</text><text x="773" y="160.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--llm)">think、search、answer</text><rect x="650" y="192" width="246" height="62" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="773" y="218.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--doc)">搜尋引擎填入</text><text x="773" y="236.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--doc)">information</text><rect x="650" y="268" width="246" height="92" rx="4" style="fill:var(--panel);stroke:var(--accent);stroke-width:1.6"/><text x="773" y="300.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--accent)">第二個查詢用到了</text><text x="773" y="318.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--accent)">第一次查到的批號</text><text x="773" y="336.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--accent)">（多跳）</text><text x="24" y="410" font-size="11.5" font-weight="700" style="fill:var(--muted)">標籤名稱依論文表 1 的範本；內容為虛構示意。</text></g>
+<g data-from="3" data-to="3"><text x="30" y="98" font-size="13" font-weight="700" style="fill:var(--llm)">④ 產生軌跡的迴圈：最多行動 B 次</text><rect x="24" y="190" width="150" height="64" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="99" y="226.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--query)">問題 x</text><path d="M174 222 L222 222" class="flow" style="stroke:var(--muted);stroke-width:1.8"/><rect x="222" y="180" width="200" height="84" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="322" y="217.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--llm)">策略模型續寫</text><text x="322" y="235.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--llm)">直到出現結束標籤</text><path d="M422 200 L500 146" class="flow" style="stroke:var(--query);stroke-width:1.8"/><path d="M422 222 L500 222" class="flow" style="stroke:var(--good);stroke-width:1.8"/><path d="M422 244 L500 300" class="flow" style="stroke:var(--bad);stroke-width:1.8"/><rect x="500" y="120" width="190" height="52" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="595" y="150.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--query)">&lt;search&gt;：取出查詢</text><path d="M690 146 L728 146" class="flow" style="stroke:var(--doc);stroke-width:1.8"/><rect x="728" y="120" width="168" height="52" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="812" y="150.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--doc)">檢索前 3 段</text><rect x="500" y="196" width="190" height="52" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="595" y="226.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">&lt;answer&gt;：結束</text><rect x="500" y="274" width="396" height="52" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="698" y="304.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">都沒有：補上「我的行動不正確，讓我重想」</text><path d="M812 120 L812 104 L322 104 L322 180" class="flow" style="stroke:var(--doc);stroke-width:1.8"/><text x="470" y="98" font-size="11.5" font-weight="700" style="fill:var(--doc)">包成 &lt;information&gt; 接回上下文，再續寫</text><text x="24" y="360" font-size="12" font-weight="700" style="fill:var(--llm)">論文設定 B = 4，每次取 3 段；語料是 2018 年版維基百科，檢索器是 E5。</text><text x="24" y="384" font-size="12" font-weight="700" style="fill:var(--bad)">用完 B 次還沒作答，這條軌跡就拿不到分數。</text><text x="24" y="410" font-size="11.5" font-weight="700" style="fill:var(--muted)">整理自論文 Algorithm 1 與附錄 B。</text></g>
+<g data-from="4" data-to="4"><text x="30" y="98" font-size="13" font-weight="700" style="fill:var(--accent)">⑤ 獎勵只看最後答案，好壞由同一組互相比較</text><text x="24" y="134" font-size="12" font-weight="700" style="fill:var(--muted)">同一題抽 5 條軌跡（GRPO 的做法）</text><text x="470" y="134" font-size="12" font-weight="700" style="fill:var(--muted)">獎勵 r</text><text x="590" y="134" font-size="12" font-weight="700" style="fill:var(--muted)">優勢 = r − 組平均</text><rect x="24" y="146" width="420" height="30" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="36" y="165" font-size="12" font-weight="700" style="fill:var(--good)">查工單 → 查通報 → 答「無關」</text><text x="490" y="165" font-size="14" font-weight="700" text-anchor="middle" style="fill:var(--good)">1</text><rect x="590" y="152" width="160" height="14" rx="2" style="fill:var(--line)"/><rect x="590" y="152" width="96.0" height="14" rx="2" style="fill:var(--good)"/><text x="764" y="164" font-size="12" font-weight="700" style="fill:var(--good)">+0.6　機率調高</text><rect x="24" y="184" width="420" height="30" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="36" y="203" font-size="12" font-weight="700" style="fill:var(--bad)">直接答「有關」</text><text x="490" y="203" font-size="14" font-weight="700" text-anchor="middle" style="fill:var(--bad)">0</text><rect x="590" y="190" width="160" height="14" rx="2" style="fill:var(--line)"/><rect x="590" y="190" width="64.0" height="14" rx="2" style="fill:var(--bad)"/><text x="764" y="202" font-size="12" font-weight="700" style="fill:var(--bad)">−0.4　機率調低</text><rect x="24" y="222" width="420" height="30" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="36" y="241" font-size="12" font-weight="700" style="fill:var(--bad)">查工單 → 直接答「有關」</text><text x="490" y="241" font-size="14" font-weight="700" text-anchor="middle" style="fill:var(--bad)">0</text><rect x="590" y="228" width="160" height="14" rx="2" style="fill:var(--line)"/><rect x="590" y="228" width="64.0" height="14" rx="2" style="fill:var(--bad)"/><text x="764" y="240" font-size="12" font-weight="700" style="fill:var(--bad)">−0.4　機率調低</text><rect x="24" y="260" width="420" height="30" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="36" y="279" font-size="12" font-weight="700" style="fill:var(--good)">查工單 → 查通報 → 答「無關」</text><text x="490" y="279" font-size="14" font-weight="700" text-anchor="middle" style="fill:var(--good)">1</text><rect x="590" y="266" width="160" height="14" rx="2" style="fill:var(--line)"/><rect x="590" y="266" width="96.0" height="14" rx="2" style="fill:var(--good)"/><text x="764" y="278" font-size="12" font-weight="700" style="fill:var(--good)">+0.6　機率調高</text><rect x="24" y="298" width="420" height="30" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="36" y="317" font-size="12" font-weight="700" style="fill:var(--bad)">照抄問題四次，沒有作答</text><text x="490" y="317" font-size="14" font-weight="700" text-anchor="middle" style="fill:var(--bad)">0</text><rect x="590" y="304" width="160" height="14" rx="2" style="fill:var(--line)"/><rect x="590" y="304" width="64.0" height="14" rx="2" style="fill:var(--bad)"/><text x="764" y="316" font-size="12" font-weight="700" style="fill:var(--bad)">−0.4　機率調低</text><text x="24" y="360" font-size="12" font-weight="700" style="fill:var(--accent)">題目：WTG-08 的 PT-205 與備品批號有關嗎？（正解：無關）。r = 答案與正解完全相符才給 1 分。</text><text x="24" y="384" font-size="12" font-weight="700" style="fill:var(--accent)">沒有人告訴模型「應該先查工單」；它是從哪幾條軌跡得分，反推出來的。</text><text x="24" y="410" font-size="11.5" font-weight="700" style="fill:var(--muted)">示意範例。論文預設用 PPO（以價值模型估計優勢），也比較了 GRPO；GRPO 實作另會標準化優勢。</text></g>
+<g data-from="5" data-to="5"><text x="30" y="98" font-size="13" font-weight="700" style="fill:var(--vec)">⑥ 遮罩檢索內容：只訓練模型自己寫的字</text><text x="24" y="134" font-size="12" font-weight="700" style="fill:var(--muted)">同一條軌跡，逐 token 計算損失時</text><rect x="24" y="148" width="150" height="46" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="99" y="175.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">&lt;think&gt;…&lt;/think&gt;</text><text x="99" y="216" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--llm)">I = 1</text><text x="99" y="236" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">計入</text><rect x="190" y="148" width="160" height="46" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="270" y="175.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">&lt;search&gt;…&lt;/search&gt;</text><text x="270" y="216" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--llm)">I = 1</text><text x="270" y="236" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">計入</text><rect x="366" y="148" width="230" height="46" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6;stroke-dasharray:5 4"/><text x="481" y="175.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--doc)">&lt;information&gt; 工單內文 …</text><text x="481" y="216" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--muted)">I = 0</text><text x="481" y="236" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--muted)">不計入</text><rect x="612" y="148" width="90" height="46" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="657" y="175.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">&lt;think&gt;…</text><text x="657" y="216" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--llm)">I = 1</text><text x="657" y="236" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">計入</text><rect x="718" y="148" width="110" height="46" rx="4" style="fill:var(--panel);stroke:var(--llm);stroke-width:1.6"/><text x="773" y="175.1" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">&lt;answer&gt;…</text><text x="773" y="216" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--llm)">I = 1</text><text x="773" y="236" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--llm)">計入</text><text x="24" y="282" font-size="12" font-weight="700" style="fill:var(--vec)">為什麼？手冊與工單的文字不是模型寫的。如果也拿來更新，等於在訓練模型背誦檢索結果。</text><text x="24" y="318" font-size="12" font-weight="700" style="fill:var(--good)">有遮罩</text><rect x="110" y="307" width="400" height="14" rx="2" style="fill:var(--line)"/><rect x="110" y="307" width="344.8" height="14" rx="2" style="fill:var(--good)"/><text x="524" y="319" font-size="12" font-weight="700" style="fill:var(--good)">平均 EM 0.431</text><text x="24" y="350" font-size="12" font-weight="700" style="fill:var(--bad)">沒有遮罩</text><rect x="110" y="339" width="400" height="14" rx="2" style="fill:var(--line)"/><rect x="110" y="339" width="274.4" height="14" rx="2" style="fill:var(--bad)"/><text x="524" y="351" font-size="12" font-weight="700" style="fill:var(--bad)">平均 EM 0.343</text><text x="24" y="384" font-size="12" font-weight="700" style="fill:var(--vec)">遮罩只影響訓練時的梯度；作答時，模型仍然讀得到這些內容。</text><text x="24" y="410" font-size="11.5" font-weight="700" style="fill:var(--muted)">論文表 4：Qwen2.5-7B-Base、PPO，七個資料集平均。長條滿格為 0.5。</text></g>
+<g data-from="6" data-to="6"><text x="30" y="98" font-size="13" font-weight="700" style="fill:var(--warn)">⑦ 在瀏覽器裡真的訓練一個迷你策略</text><text x="24" y="134" font-size="12" font-weight="700" style="fill:var(--muted)">訓練步數</text><text x="150" y="134" font-size="12" font-weight="700" style="fill:var(--muted)">答對率（4 題測試）</text><text x="410" y="134" font-size="12" font-weight="700" style="fill:var(--muted)">有證據的答對率</text><text x="670" y="134" font-size="12" font-weight="700" style="fill:var(--muted)">平均搜尋次數</text><text x="24" y="172" font-size="13" font-weight="700" style="fill:var(--ink)">0 步</text><rect x="150" y="160" width="170" height="14" rx="2" style="fill:var(--line)"/><rect x="150" y="160" width="79.5" height="14" rx="2" style="fill:var(--warn)"/><text x="332" y="172" font-size="12" font-weight="700" style="fill:var(--warn)">47%</text><rect x="410" y="160" width="170" height="14" rx="2" style="fill:var(--line)"/><rect x="410" y="160" width="49.7" height="14" rx="2" style="fill:var(--good)"/><text x="592" y="172" font-size="12" font-weight="700" style="fill:var(--good)">29%</text><rect x="670" y="160" width="150" height="14" rx="2" style="fill:var(--line)"/><rect x="670" y="160" width="120.4" height="14" rx="2" style="fill:var(--query)"/><text x="832" y="172" font-size="12" font-weight="700" style="fill:var(--query)">1.61</text><text x="24" y="218" font-size="13" font-weight="700" style="fill:var(--ink)">20 步</text><rect x="150" y="206" width="170" height="14" rx="2" style="fill:var(--line)"/><rect x="150" y="206" width="127.8" height="14" rx="2" style="fill:var(--warn)"/><text x="332" y="218" font-size="12" font-weight="700" style="fill:var(--warn)">75%</text><rect x="410" y="206" width="170" height="14" rx="2" style="fill:var(--line)"/><rect x="410" y="206" width="88.0" height="14" rx="2" style="fill:var(--good)"/><text x="592" y="218" font-size="12" font-weight="700" style="fill:var(--good)">52%</text><rect x="670" y="206" width="150" height="14" rx="2" style="fill:var(--line)"/><rect x="670" y="206" width="65.9" height="14" rx="2" style="fill:var(--query)"/><text x="832" y="218" font-size="12" font-weight="700" style="fill:var(--query)">0.88</text><text x="24" y="264" font-size="13" font-weight="700" style="fill:var(--ink)">50 步</text><rect x="150" y="252" width="170" height="14" rx="2" style="fill:var(--line)"/><rect x="150" y="252" width="146.1" height="14" rx="2" style="fill:var(--warn)"/><text x="332" y="264" font-size="12" font-weight="700" style="fill:var(--warn)">86%</text><rect x="410" y="252" width="170" height="14" rx="2" style="fill:var(--line)"/><rect x="410" y="252" width="129.6" height="14" rx="2" style="fill:var(--good)"/><text x="592" y="264" font-size="12" font-weight="700" style="fill:var(--good)">76%</text><rect x="670" y="252" width="150" height="14" rx="2" style="fill:var(--line)"/><rect x="670" y="252" width="97.3" height="14" rx="2" style="fill:var(--query)"/><text x="832" y="264" font-size="12" font-weight="700" style="fill:var(--query)">1.30</text><text x="24" y="310" font-size="13" font-weight="700" style="fill:var(--ink)">100 步</text><rect x="150" y="298" width="170" height="14" rx="2" style="fill:var(--line)"/><rect x="150" y="298" width="168.6" height="14" rx="2" style="fill:var(--warn)"/><text x="332" y="310" font-size="12" font-weight="700" style="fill:var(--warn)">99%</text><rect x="410" y="298" width="170" height="14" rx="2" style="fill:var(--line)"/><rect x="410" y="298" width="168.0" height="14" rx="2" style="fill:var(--good)"/><text x="592" y="310" font-size="12" font-weight="700" style="fill:var(--good)">99%</text><rect x="670" y="298" width="150" height="14" rx="2" style="fill:var(--line)"/><rect x="670" y="298" width="101.8" height="14" rx="2" style="fill:var(--query)"/><text x="832" y="310" font-size="12" font-weight="700" style="fill:var(--query)">1.36</text><text x="24" y="360" font-size="12" font-weight="700" style="fill:var(--warn)">前期先學會「不查就猜」：答對率上升，有證據的比例卻沒跟上；後來才摸索出兩跳查詢。</text><text x="24" y="384" font-size="12" font-weight="700" style="fill:var(--good)">訓練後：換算題多半直接答、告警定義查 1 次、批號問題查 2 次。</text><text x="24" y="410" font-size="11.5" font-weight="700" style="fill:var(--muted)">以 8 題訓練、4 題測試的查表式策略，k = 3、隨機種子 46；不是語言模型，僅示範學習機制。</text></g>
+<g data-from="7" data-to="7"><text x="30" y="98" font-size="13" font-weight="700" style="fill:var(--accent)">⑧ 論文的數字：七個問答資料集的平均 EM</text><text x="250" y="132" font-size="12" font-weight="700" style="fill:var(--muted)">Qwen2.5-7B</text><text x="590" y="132" font-size="12" font-weight="700" style="fill:var(--muted)">Qwen2.5-3B</text><text x="24" y="164" font-size="12" font-weight="700" style="fill:var(--muted)">一般 RAG</text><rect x="250" y="152" width="230" height="14" rx="2" style="fill:var(--line)"/><rect x="250" y="152" width="139.8" height="14" rx="2" style="fill:var(--muted)"/><text x="492" y="164" font-size="12" font-weight="700" style="fill:var(--muted)">0.304</text><rect x="590" y="152" width="230" height="14" rx="2" style="fill:var(--line)"/><rect x="590" y="152" width="124.2" height="14" rx="2" style="fill:var(--muted)"/><text x="832" y="164" font-size="12" font-weight="700" style="fill:var(--muted)">0.270</text><text x="24" y="202" font-size="12" font-weight="700" style="fill:var(--muted)">Search-o1（提示詞搜尋）</text><rect x="250" y="190" width="230" height="14" rx="2" style="fill:var(--line)"/><rect x="250" y="190" width="94.8" height="14" rx="2" style="fill:var(--muted)"/><text x="492" y="202" font-size="12" font-weight="700" style="fill:var(--muted)">0.206</text><rect x="590" y="190" width="230" height="14" rx="2" style="fill:var(--line)"/><rect x="590" y="190" width="117.3" height="14" rx="2" style="fill:var(--muted)"/><text x="832" y="202" font-size="12" font-weight="700" style="fill:var(--muted)">0.255</text><text x="24" y="240" font-size="12" font-weight="700" style="fill:var(--muted)">R1（強化學習、不搜尋）</text><rect x="250" y="228" width="230" height="14" rx="2" style="fill:var(--line)"/><rect x="250" y="228" width="127.0" height="14" rx="2" style="fill:var(--muted)"/><text x="492" y="240" font-size="12" font-weight="700" style="fill:var(--muted)">0.276</text><rect x="590" y="228" width="230" height="14" rx="2" style="fill:var(--line)"/><rect x="590" y="228" width="105.3" height="14" rx="2" style="fill:var(--muted)"/><text x="832" y="240" font-size="12" font-weight="700" style="fill:var(--muted)">0.229</text><text x="24" y="278" font-size="12" font-weight="700" style="fill:var(--muted)">拒絕取樣＋微調</text><rect x="250" y="266" width="230" height="14" rx="2" style="fill:var(--line)"/><rect x="250" y="266" width="160.1" height="14" rx="2" style="fill:var(--muted)"/><text x="492" y="278" font-size="12" font-weight="700" style="fill:var(--muted)">0.348</text><rect x="590" y="266" width="230" height="14" rx="2" style="fill:var(--line)"/><rect x="590" y="266" width="121.9" height="14" rx="2" style="fill:var(--muted)"/><text x="832" y="278" font-size="12" font-weight="700" style="fill:var(--muted)">0.265</text><text x="24" y="316" font-size="12" font-weight="700" style="fill:var(--accent)">Search-R1</text><rect x="250" y="304" width="230" height="14" rx="2" style="fill:var(--line)"/><rect x="250" y="304" width="198.3" height="14" rx="2" style="fill:var(--accent)"/><text x="492" y="316" font-size="12" font-weight="700" style="fill:var(--accent)">0.431</text><rect x="590" y="304" width="230" height="14" rx="2" style="fill:var(--line)"/><rect x="590" y="304" width="149.5" height="14" rx="2" style="fill:var(--accent)"/><text x="832" y="316" font-size="12" font-weight="700" style="fill:var(--accent)">0.325</text><text x="24" y="360" font-size="12" font-weight="700" style="fill:var(--accent)">只用 NQ 與 HotpotQA 訓練，在另外五個沒訓練過的資料集上平均起來也有進步。</text><text x="24" y="384" font-size="12" font-weight="700" style="fill:var(--accent)">訓練過程中，模型呼叫搜尋的次數逐漸增加，獎勵也跟著上升。</text><text x="24" y="410" font-size="11.5" font-weight="700" style="fill:var(--muted)">論文表 2（PPO）。R1 取 base；Search-R1 的 7B 取 base、3B 取 instruct。長條滿格為 0.5。</text></g>
+<g data-from="8" data-to="8"><text x="30" y="98" font-size="13" font-weight="700" style="fill:var(--bad)">⑨ 代價與限制</text><rect x="24" y="122" width="426" height="94" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="237" y="155.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">猜對也拿滿分</text><text x="237" y="173.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">只看答案，分不出「有查證」</text><text x="237" y="191.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">和「運氣好」；是非題特別危險</text><rect x="470" y="122" width="426" height="94" rx="4" style="fill:var(--panel);stroke:var(--bad);stroke-width:1.6"/><text x="683" y="155.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">獎勵沒有計入搜尋成本</text><text x="683" y="173.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">不會主動省搜尋；直接扣分</text><text x="683" y="191.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--bad)">又可能讓模型乾脆不查</text><rect x="24" y="232" width="426" height="94" rx="4" style="fill:var(--panel);stroke:var(--warn);stroke-width:1.6"/><text x="237" y="265.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">訓練成本高</text><text x="237" y="283.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">論文用 8 張 H100 訓練 500 步，</text><text x="237" y="301.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">還要一個撐得住的檢索服務</text><rect x="470" y="232" width="426" height="94" rx="4" style="fill:var(--panel);stroke:var(--warn);stroke-width:1.6"/><text x="683" y="265.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">檢索器決定上限</text><text x="683" y="283.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">訓練時檢索品質差，</text><text x="683" y="301.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">學到的搜尋行為也跟著變差</text><text x="24" y="358" font-size="12" font-weight="700" style="fill:var(--accent)">大多數團隊可以先用提示詞代理人（第 019 堂）加評估集（第 021 堂），</text><text x="24" y="382" font-size="12" font-weight="700" style="fill:var(--accent)">確定瓶頸真的是「不會查」，再考慮強化學習。</text><text x="24" y="410" font-size="11.5" font-weight="700" style="fill:var(--muted)">後兩項參考 Search-R1 附錄 B 與後續實證研究 arXiv 2505.15117。</text></g>
+<g data-from="9"><text x="30" y="98" font-size="13" font-weight="700" style="fill:var(--good)">⑩ 結果：自己查了兩次，帶著證據回答</text><rect x="24" y="118" width="410" height="52" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="229" y="148.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--query)">查詢 1：WTG-31 的更換工單</text><path d="M229 170 L229 188" class="flow" style="stroke:var(--doc);stroke-width:1.8"/><rect x="24" y="188" width="410" height="46" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="229" y="215.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--doc)">WO-2026-1187：批號 B2611</text><path d="M229 234 L229 252" class="flow" style="stroke:var(--query);stroke-width:1.8"/><rect x="24" y="252" width="410" height="46" rx="4" style="fill:var(--panel);stroke:var(--query);stroke-width:1.6"/><text x="229" y="279.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--query)">查詢 2：批號 B2611 的通報</text><path d="M229 298 L229 316" class="flow" style="stroke:var(--doc);stroke-width:1.8"/><rect x="24" y="316" width="410" height="46" rx="4" style="fill:var(--panel);stroke:var(--doc);stroke-width:1.6"/><text x="229" y="343.3" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--doc)">TN-2026-018：氣隙超出公差</text><path d="M434 339 L490 240" class="flow" style="stroke:var(--good);stroke-width:1.8"/><rect x="490" y="118" width="406" height="244" rx="4" style="fill:var(--panel);stroke:var(--good);stroke-width:1.6"/><text x="508" y="146" font-size="15" font-weight="700" style="fill:var(--good)">回答：有關</text><text x="508" y="178" font-size="12" font-weight="700" style="fill:var(--ink)">上週更換的煞車總成為批號 B2611，</text><text x="508" y="200" font-size="12" font-weight="700" style="fill:var(--ink)">技術通報指出該批氣隙超出公差，</text><text x="508" y="222" font-size="12" font-weight="700" style="fill:var(--ink)">煞車可能無法完全釋放，與 PT-205 相符。</text><text x="508" y="258" font-size="12" font-weight="700" style="fill:var(--good)">同一個策略問 WTG-08：</text><text x="508" y="280" font-size="12" font-weight="700" style="fill:var(--ink)">查到 B2607 抽驗合格 → 回答「無關」</text><text x="508" y="316" font-size="12" font-weight="700" style="fill:var(--good)">問「2 MW 等於多少 kW」：</text><text x="508" y="338" font-size="12" font-weight="700" style="fill:var(--ink)">多半不搜尋，直接回答</text><text x="24" y="386" font-size="12" font-weight="700" style="fill:var(--good)">何時查、查什麼、何時停，都是從「最後答對了沒有」學來的。</text><text x="24" y="410" font-size="11.5" font-weight="700" style="fill:var(--muted)">範例為虛構；是否停用備品仍須由現場量測氣隙並依原廠手冊判定。</text></g>
+</svg>
+  </div></div>
+
+  <h2>🧩 重點整理</h2>
+  <div class="keypoints">
+    <div class="card"><b>搜尋是軌跡的一部分</b>模型在 <code>&lt;think&gt;</code> 裡推理，用 <code>&lt;search&gt;</code> 送出查詢，系統把結果包進 <code>&lt;information&gt;</code> 接回上下文，再繼續寫，直到 <code>&lt;answer&gt;</code> 或行動次數用完。</div>
+    <div class="card"><b>只看最終答案給獎勵</b>獎勵是答案與正解的<b>完全相符（exact match, EM）</b>，不需要標註「正確的搜尋步驟」。模型從哪些軌跡得分，反推出該怎麼查。</div>
+    <div class="card"><b>遮罩檢索內容</b>檢索回來的文字不是模型寫的，計算損失時要<b>排除</b>。論文中有遮罩的平均 EM 是 0.431，沒有遮罩是 0.343。</div>
+    <div class="card"><b>獎勵決定學到什麼</b>只看答案，猜對也拿滿分；對搜尋次數扣分，又可能讓模型乾脆不查。題目要設計成<b>靠猜很難得分</b>，並另外檢查證據。</div>
+  </div>
+
+  <h2>🧪 互動範例：親手訓練一個會搜尋的策略</h2>
+  <div class="prose"><p>這裡沒有語言模型，而是一個<b>查表式的迷你策略</b>：依「問題類型＋手上已有的線索」，從 6 種行動中抽一種。起始偏好是手動設定的，模擬只靠提示詞、沒受過訓練的模型。按下訓練後，瀏覽器會<b>真的執行強化學習</b>：8 題訓練題各抽 5 條軌跡，搜尋以 TF-IDF 在 18 段虛構文件上計算，答對的行動機率調高、答錯的調低。測試用的是另外 4 題。</p></div>
+  <div class="card demo" id="demo" style="grid-template-columns:minmax(0,1fr)">
+    <div class="row seg" id="lam"><button type="button" data-v="0" class="on">獎勵＝答對得 1 分（Search-R1）</button><button type="button" data-v="0.1">答對得 1 分，每次搜尋扣 0.1</button></div>
+    <label style="font-size:13px;display:block">每次搜尋取前 k 段：k = <b id="kv"></b>
+      <input type="range" id="k" min="1" max="3" step="1" value="3" style="width:100%"></label>
+    <div class="row"><button type="button" id="t10">訓練 10 步</button><button type="button" id="t100">訓練 100 步</button><button type="button" class="ghost" id="reset">重設</button><button type="button" class="ghost" id="reseed">換隨機種子</button><span class="muted" id="stat" style="font-size:13px"></span></div>
+    <div id="curve"></div>
+    <div id="cmp"></div>
+    <div id="pol"></div>
+    <div class="chips" id="qs"></div>
+    <div class="row seg" id="who"><button type="button" data-v="0">一般 RAG（只查一次）</button><button type="button" data-v="1">訓練前</button><button type="button" data-v="2" class="on">目前策略</button><button type="button" class="ghost" id="again">再抽一條軌跡</button></div>
+    <div id="traj"></div>
+  </div>
+  <div class="prose"><p><b>試試看：</b>先連按幾次「訓練 10 步」，看答對率上升、有證據的答對率卻落後的階段，那是策略學會了「不查就猜有關」。繼續訓練，它才發現查兩次可以連「無關」的題目也答對。接著重設，改成「每次搜尋扣 0.1」再訓練 100 步：在這個小環境裡，策略會停在猜答案，因為還沒摸索出兩跳查詢，搜尋就先被扣分壓下去了。換隨機種子或把 k 調小時，可能要訓練 200–300 步才會跨過猜答案的階段。</p></div>
+
+  <h2>💻 程式範例（Python）</h2>
+  <div class="prose"><p>完整訓練需要多張 GPU，可參考官方程式碼。下面示範的是可直接執行的<b>軌跡迴圈與獎勵</b>：依論文的標籤格式，用停止序列攔下查詢、填入檢索結果、再讓模型續寫，最後計算 EM，並標出訓練時哪些片段要遮罩。這裡用 API 模型代替策略模型，因此只有產生軌跡，<b>沒有更新權重</b>。</p></div>
+<pre class="code"><code><span class="k">import</span> math, re
+<span class="k">import</span> anthropic
+
+client = anthropic.Anthropic()
+MODEL = <span class="s">"claude-sonnet-5"</span>
+B, K = 4, 2                                   <span class="c"># 行動上限、每次取幾段</span>
+DOCS = [                                      <span class="c"># 虛構文件</span>
+    <span class="s">"手冊 4.5 PT-205 旋角馬達煞車異常：煞車未在時限內釋放時觸發，可能原因為線圈供電異常、氣隙過大。"</span>,
+    <span class="s">"工單 WO-2026-1187：WTG-31 更換旋角馬達煞車總成 PT-BRK-05，備品批號 B2611。"</span>,
+    <span class="s">"工單 WO-2026-1172：WTG-08 更換旋角馬達煞車總成 PT-BRK-05，備品批號 B2607。"</span>,
+    <span class="s">"技術通報 TN-2026-018：煞車總成批號 B2611 氣隙超出公差，煞車可能無法完全釋放。"</span>,
+    <span class="s">"抽驗報告 QC-2026-041：煞車總成批號 B2607 氣隙與煞車力矩皆合格。"</span>,
+]
+TEMPLATE = (
+    <span class="s">"回答問題。每次得到新資訊，先在 &lt;think&gt; 與 &lt;/think&gt; 之間推理。"</span>
+    <span class="s">"缺少知識時，用 &lt;search&gt; 查詢 &lt;/search&gt; 呼叫搜尋引擎，"</span>
+    <span class="s">"結果會放在 &lt;information&gt; 與 &lt;/information&gt; 之間，可以搜尋多次。"</span>
+    <span class="s">"不需要更多資訊時，直接用 &lt;answer&gt; 與 &lt;/answer&gt; 寫出簡短答案。\n問題："</span>)
+
+<span class="k">def</span> grams(s):
+    <span class="k">return</span> {s[i:i + 2] <span class="k">for</span> i <span class="k">in</span> range(len(s) - 1)}
+
+<span class="k">def</span> search(q):                                <span class="c"># 實務上換成混合檢索服務</span>
+    <span class="k">def</span> score(d):
+        a, b = grams(q), grams(d)
+        <span class="k">return</span> len(a &amp; b) / math.sqrt(len(a) * len(b) <span class="k">or</span> 1)
+    <span class="k">return</span> <span class="s">"\n"</span>.join(sorted(DOCS, key=score, reverse=True)[:K])
+
+<span class="k">def</span> rollout(question):
+    segs = []                                 <span class="c"># (文字, mask)：1 = 模型生成，0 = 系統填入</span>
+    <span class="k">for</span> _ <span class="k">in</span> range(B):
+        done = <span class="s">""</span>.join(t <span class="k">for</span> t, _ <span class="k">in</span> segs)
+        msg = client.messages.create(
+            model=MODEL, max_tokens=1500, stop_sequences=[<span class="s">"&lt;/search&gt;"</span>, <span class="s">"&lt;/answer&gt;"</span>],
+            messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: TEMPLATE + question
+                       + <span class="s">"\n\n目前的軌跡（請從這裡接著寫，不要重複）：\n"</span> + done}])
+        text = <span class="s">""</span>.join(b.text <span class="k">for</span> b <span class="k">in</span> msg.content <span class="k">if</span> b.type == <span class="s">"text"</span>)
+        text += msg.stop_sequence <span class="k">or</span> <span class="s">""</span>       <span class="c"># 補回被截掉的結束標籤</span>
+        segs.append((text, 1))
+        <span class="k">if</span> m := re.search(<span class="s">r"&lt;answer&gt;(.*?)&lt;/answer&gt;"</span>, text, re.S):
+            <span class="k">return</span> segs, m[1].strip()
+        <span class="k">if</span> m := re.search(<span class="s">r"&lt;search&gt;(.*?)&lt;/search&gt;"</span>, text, re.S):
+            info = search(m[1].strip())
+            segs.append((<span class="s">f"\n&lt;information&gt;{info}&lt;/information&gt;\n"</span>, 0))
+        <span class="k">else</span>:
+            segs.append((<span class="s">"\n我的行動不正確，讓我重想。\n"</span>, 0))
+    <span class="k">return</span> segs, <span class="k">None</span>
+
+<span class="k">def</span> em_reward(pred, gold):                    <span class="c"># 只看最終答案</span>
+    <span class="k">return</span> float(pred <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> pred.strip(<span class="s">"。 "</span>) == gold)
+
+<span class="k">for</span> q, gold <span class="k">in</span> [(<span class="s">"WTG-31 的 PT-205 是否與更換的備品批號有關？只答「有關」或「無關」。"</span>, <span class="s">"有關"</span>),
+                (<span class="s">"WTG-08 的 PT-205 是否與更換的備品批號有關？只答「有關」或「無關」。"</span>, <span class="s">"無關"</span>)]:
+    segs, pred = rollout(q)
+    <span class="k">for</span> text, mask <span class="k">in</span> segs:
+        print(<span class="s">f"[mask={mask}] {text.strip()}"</span>)
+    print(<span class="s">"答案："</span>, pred, <span class="s">"｜獎勵："</span>, em_reward(pred, gold), <span class="s">"\n"</span>)</code></pre>
+  <div class="prose"><p>訓練時，每題會抽多條這樣的軌跡，以 <code>em_reward</code> 計分，再用 PPO 或 GRPO 更新策略模型，而且只對 <code>mask = 1</code> 的片段計算損失。上面的 <code>em_reward</code> 對「有關」「無關」這類答案很寬鬆：隨便猜也有機會得分，實際出題時應改成必須寫出批號或通報編號。</p></div>
+
+  <h2>⚖️ 與前面課程的比較</h2>
+  <table class="cmp">
+    <tr><th></th><th>一般 RAG（第 001 堂）</th><th>Self-RAG（第 013 堂）</th><th>Agentic RAG（第 019 堂）</th><th>IRCoT（第 034 堂）</th><th>Search-R1</th></tr>
+    <tr><th>誰決定何時查</th><td>固定查一次</td><td>模型輸出反思標記</td><td>模型依提示詞與工具說明判斷</td><td>固定每寫一句推理就查</td><td>模型自己決定，經強化學習調整</td></tr>
+    <tr><th>查詢怎麼來</th><td>使用者原句</td><td>以原問題為主</td><td>模型撰寫</td><td>上一句推理</td><td>模型撰寫，寫得好的會被強化</td></tr>
+    <tr><th>需要的訓練資料</th><td>無</td><td>標上反思標記的語料</td><td>無</td><td>少量示範</td><td>問題與標準答案，不需搜尋軌跡</td></tr>
+    <tr><th>前期成本</th><td>最低</td><td>中（微調）</td><td>低（寫提示詞）</td><td>低</td><td>高（多 GPU 強化學習＋檢索服務）</td></tr>
+    <tr><th>主要弱點</th><td>多跳問題查不齊</td><td>標記品質受限於標註模型</td><td>行為不穩定，查詢品質看模型</td><td>簡單問題也多次檢索</td><td>只看答案，可能學會猜；換領域要驗證</td></tr>
+    <tr><th>適用情境</th><td>單段就能回答</td><td>想控制引用與檢索時機</td><td>工具多、需求常變</td><td>多跳問答、不想訓練</td><td>問題量大、有標準答案、想用自有小模型</td></tr>
+  </table>
+
+  <h2>⚠️ Search-R1 常見的坑 / 何時不該用</h2>
+  <div class="prose">
+    <ul>
+      <li><b>猜對也算對</b>：是非題或選項很少的題目，不查也有機會得分。互動範例前期就會學到「一律答有關」。訓練題應要求具體答案（批號、通報編號、數值），評估時另外檢查證據是否真的被查到。</li>
+      <li><b>忘記遮罩檢索內容</b>：把 <code>&lt;information&gt;</code> 裡的文字也算進損失，訓練會不穩定，論文中七個資料集的表現都變差。自己實作時，這是最容易漏掉的一步。</li>
+      <li><b>急著懲罰搜尋次數</b>：原始獎勵沒有計入搜尋成本，想省次數時很自然會加扣分。扣太早或太重，模型可能乾脆不查。比較穩的順序是先學會答對，再逐步加上成本，並持續看「有證據的答對率」。</li>
+      <li><b>檢索器太弱</b>：後續實證研究比較不同搜尋引擎，用隨機內容訓練時，模型很快就學會不搜尋；檢索品質越好，訓練越穩、最終表現越好。先把第 004、005 堂的檢索與重排做好。</li>
+      <li><b>還是會失敗</b>：論文附錄列出失敗案例，包括沒有把問題拆解好、查詢寫得不對，以及被不相關的檢索結果誤導。安全相關的結論仍需要人工確認。</li>
+      <li><b>何時不該用</b>：沒有足夠的「問題＋標準答案」、沒有訓練用 GPU，或問題大多查一次就能回答時，用混合檢索加提示詞代理人就夠了。手冊改版時應更新索引，不需要為此重新訓練。</li>
+    </ul>
+    <div class="callout warn">風場、機型、手冊內容、告警代碼、工單、批號與通報皆為虛構，實際作業以原廠手冊與現場規範為準。互動範例是查表式的迷你策略，省略了 PPO／GRPO 的截斷與 KL 項，數字不能代表真實語言模型的表現。</div>
+    <p class="muted" style="font-size:13px">延伸閱讀：Jin 等，〈<a href="https://arxiv.org/abs/2503.09516">Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning</a>〉（COLM 2025，arXiv:2503.09516）；Jin 等，〈<a href="https://arxiv.org/abs/2505.15117">An Empirical Study on Reinforcement Learning for Reasoning-Search Interleaved LLM Agents</a>〉（arXiv:2505.15117）；程式碼 <a href="https://github.com/PeterGriffinJin/Search-R1">PeterGriffinJin/Search-R1</a>。</p>
+  </div>
+
+  <h2>📝 小測驗</h2>
+  <div class="quiz card" data-answer="2">
+    <p><b>Search-R1 訓練時，為什麼要把 &lt;information&gt; 裡的內容從損失中遮罩掉？</b></p>
+    <button class="opt">A. 讓模型作答時看不到檢索結果，避免被誤導</button>
+    <button class="opt">B. 縮短上下文，節省推論費用</button>
+    <button class="opt">C. 這些文字是搜尋引擎填入的，不是模型的決策；拿來更新會干擾訓練</button>
+    <div class="why">遮罩只影響訓練時的梯度，模型仍然讀得到檢索結果。策略梯度應該只調整模型自己生成的推理、查詢與答案；論文的對照實驗中，有遮罩的表現較好。</div>
+  </div>
+  <div class="quiz card" data-answer="1">
+    <p><b>你用「有關／無關」的題目訓練，答對率上升到 75%，搜尋次數卻一路下降。最該先懷疑什麼？</b></p>
+    <button class="opt">A. 模型已經把手冊背起來，可以拿掉檢索器了</button>
+    <button class="opt">B. 模型學會了猜答案；應檢查有證據的答對率，並把題目改成猜不到的具體答案</button>
+    <button class="opt">C. 搜尋次數越少越好，應該再加重每次搜尋的扣分</button>
+    <div class="why">只看最終答案的獎勵分不出「查證後答對」與「猜對」。先看證據有沒有被查到，再改題目設計；此時加重搜尋扣分只會讓模型更不想查。</div>
+  </div>
+
+  <nav class="pager" data-slug="search-r1"></nav>
+</main>
+
+<footer><div class="wrap">RAG 動畫教室 · 每天一堂，用動畫看懂一種 RAG 技術 · <a href="https://github.com/dofliu/ragTutor">GitHub</a><br>國立勤益科技大學 智慧自動化工程系 劉瑞弘老師研究室</div></footer>
+<script>
+RagTutor.player({ el:'#p1', interval:8500, steps:[
+  { title:'只查一次，缺了下一跳', text:'把整句問題拿去檢索，前 3 段都是煞車更換工單，查得到批號 <b>B2611</b>，卻沒有查這個批號有沒有問題。模型缺少證據，只能猜「有關」：WTG-31 碰巧猜對，換成 WTG-08 就錯了。' },
+  { title:'只靠提示詞的搜尋代理人', text:'提示詞可以讓模型呼叫搜尋工具，但模型<b>沒有因為搜尋得好或不好而被調整過</b>，可能太早作答、重複同樣的查詢或弄錯格式。監督式微調則需要大量標註好的搜尋軌跡，取得不易。' },
+  { title:'一條軌跡：想、查、讀交替', text:'模型在 <b>&lt;think&gt;</b> 推理，用 <b>&lt;search&gt;</b> 送出查詢，系統把結果放進 <b>&lt;information&gt;</b>，最後寫出 <b>&lt;answer&gt;</b>。第二個查詢用到第一次查到的批號，這正是只查一次做不到的多跳檢索。' },
+  { title:'產生軌跡的迴圈', text:'每次續寫到結束標籤就停下來：有查詢就檢索並接回上下文，有答案就結束，兩者都沒有就補上一句請模型重想。最多行動 <b>B 次</b>，論文設定為 4，每次檢索取 3 段。' },
+  { title:'只以最終答案給獎勵', text:'同一題抽出多條軌跡，答案與正解<b>完全相符</b>得 1 分，否則 0 分。高於組平均的軌跡，其中每個行動的機率都調高；低於平均的調低。不必標註正確的搜尋步驟，只需要問題和標準答案。' },
+  { title:'遮罩檢索到的文字', text:'軌跡裡混有搜尋引擎填入的文字。Search-R1 計算損失時<b>只算模型自己生成的 token</b>，檢索內容不計入。論文的對照實驗中，7B 模型的平均 EM 有遮罩為 0.431，沒有遮罩為 0.343。' },
+  { title:'迷你實驗：先學會猜，再學會查', text:'互動範例的策略訓練 20 步後，答對率從 47% 升到 75%，但<b>有證據的答對率只有 52%</b>，因為它學會不查就猜「有關」。訓練到 100 步，兩者都到 99%，批號問題也固定查兩次。' },
+  { title:'論文的數字', text:'七個問答資料集平均 EM，7B 模型的 Search-R1 為 <b>0.431</b>，一般 RAG 為 0.304，只做強化學習、不搜尋的 R1 為 0.276。以各組最佳基準相比，平均相對提升約 24%（7B）與 20%（3B）。' },
+  { title:'代價與限制', text:'只看答案的獎勵<b>分不出查證與猜對</b>，也沒有計入搜尋成本。訓練需要多張 GPU 與穩定的檢索服務，檢索器太弱時學到的搜尋行為也會變差。多數團隊應先做好檢索與評估，再考慮強化學習。' },
+  { title:'結果：帶著證據回答', text:'訓練後的策略先查工單得到批號 <b>B2611</b>，再查到技術通報指出氣隙超出公差，回答「有關」；WTG-08 的批號抽驗合格，回答「無關」；單位換算則多半直接作答。何時查、查什麼、何時停，都是學來的。' }
+]});
+
+(function(){
+  const { rt } = RagTutor;
+  const $ = s => document.querySelector(s), esc = RagTutor.escapeHtml;
+  /* ---- 虛構語料：一筆一段 ---- */
+  const DOCS = [
+    { src:'OW-8 手冊 4.5 PT-205', key:'m:PT-205', t:'《OW-8 運維手冊》4.5 PT-205 旋角馬達煞車異常：控制器下達釋放命令後，煞車未在時限內釋放時觸發。可能原因為煞車線圈供電異常、煞車氣隙過大或摩擦片磨耗。' },
+    { src:'OW-8 手冊 4.3 PT-203', key:'m:PT-203', t:'《OW-8 運維手冊》4.3 PT-203 旋角馬達過溫：馬達繞組溫度超過設定門檻時觸發，檢查散熱風扇與煞車是否拖滯。' },
+    { src:'OW-8 手冊 4.7 PT-211', key:'m:PT-211', t:'《OW-8 運維手冊》4.7 PT-211 三支葉片角度偏差過大：三支葉片的旋角編碼器讀值差超過門檻時觸發。' },
+    { src:'OW-8 手冊 3.2 YW-042', key:'m:YW-042', t:'《OW-8 運維手冊》3.2 YW-042 偏航誤差過大：機艙方位與風向的夾角持續超過門檻時觸發。' },
+    { src:'OW-8 手冊 5.3 GB-117', key:'m:GB-117', t:'《OW-8 運維手冊》5.3 GB-117 齒輪箱高速軸軸承溫度過高：軸承溫度超過設定門檻時觸發，風機自動降載。' },
+    { src:'工單 WO-2026-1187', key:'w:WTG-31', batch:'B2611', t:'維修工單 WO-2026-1187：WTG-31 更換旋角馬達煞車總成 PT-BRK-05，備品批號 B2611，復歸測試通過。' },
+    { src:'工單 WO-2026-1172', key:'w:WTG-08', batch:'B2607', t:'維修工單 WO-2026-1172：WTG-08 更換旋角馬達煞車總成 PT-BRK-05，備品批號 B2607，復歸測試通過。' },
+    { src:'工單 WO-2026-1139', key:'w:WTG-05', batch:'B2610', t:'維修工單 WO-2026-1139：WTG-05 更換旋角馬達煞車總成 PT-BRK-05，備品批號 B2610，復歸測試通過。' },
+    { src:'工單 WO-2026-1145', key:'w:WTG-12', batch:'B2608', t:'維修工單 WO-2026-1145：WTG-12 更換旋角馬達煞車總成 PT-BRK-05，備品批號 B2608，復歸測試通過。' },
+    { src:'工單 WO-2026-1150', key:'w:WTG-19', batch:'B2612', t:'維修工單 WO-2026-1150：WTG-19 更換旋角馬達煞車總成 PT-BRK-05，備品批號 B2612，復歸測試通過。' },
+    { src:'工單 WO-2026-1163', key:'w:WTG-27', batch:'B2606', t:'維修工單 WO-2026-1163：WTG-27 更換旋角馬達煞車總成 PT-BRK-05，備品批號 B2606，復歸測試通過。' },
+    { src:'技術通報 TN-2026-018', key:'n:B2611', rel:true, t:'技術通報 TN-2026-018：煞車總成批號 B2611 氣隙超出公差，煞車可能無法完全釋放，應停用並更換。' },
+    { src:'技術通報 TN-2026-016', key:'n:B2610', rel:true, t:'技術通報 TN-2026-016：煞車總成批號 B2610 線圈接頭壓接不良，煞車可能無法完全釋放，應停用並更換。' },
+    { src:'技術通報 TN-2026-019', key:'n:B2612', rel:true, t:'技術通報 TN-2026-019：煞車總成批號 B2612 氣隙超出公差，煞車可能無法完全釋放，應停用並更換。' },
+    { src:'抽驗報告 QC-2026-041', key:'n:B2607', rel:false, t:'備品抽驗報告 QC-2026-041：煞車總成批號 B2607 氣隙、線圈電阻與煞車力矩皆合格，可正常使用。' },
+    { src:'抽驗報告 QC-2026-043', key:'n:B2608', rel:false, t:'備品抽驗報告 QC-2026-043：煞車總成批號 B2608 氣隙、線圈電阻與煞車力矩皆合格，可正常使用。' },
+    { src:'抽驗報告 QC-2026-038', key:'n:B2606', rel:false, t:'備品抽驗報告 QC-2026-038：煞車總成批號 B2606 氣隙、線圈電阻與煞車力矩皆合格，可正常使用。' },
+    { src:'巡檢報告 IR-2026-077', key:'x', t:'巡檢報告 IR-2026-077：WTG-31 塔架目視巡檢，法蘭螺栓標記線無位移，塔架門密封良好。' }
+  ];
+  /* 三類問題：hop 需要工單→通報兩跳；look 查一次手冊；know 不必查 */
+  const rel = (w, b, gold) => ({ kind:'hop', w, b, code:'PT-205', gold, q: w + ' 的 PT-205 旋角馬達煞車異常，是否與上週更換的備品批號有關？' });
+  const look = (code, gold) => ({ kind:'look', code, gold, q: code + ' 是什麼告警？' });
+  const TRAIN = [ rel('WTG-05','B2610','有關'), rel('WTG-12','B2608','無關'), rel('WTG-19','B2612','有關'), rel('WTG-27','B2606','無關'),
+    look('PT-203','旋角馬達過溫'), look('GB-117','齒輪箱高速軸軸承溫度過高'),
+    { kind:'know', gold:'8000 kW', q:'8 MW 等於多少 kW？' }, { kind:'know', gold:'把葉片轉到順風位置', q:'順槳是什麼意思？' } ];
+  const TEST = [ rel('WTG-31','B2611','有關'), rel('WTG-08','B2607','無關'), look('PT-211','三支葉片角度偏差過大'),
+    { kind:'know', gold:'2000 kW', q:'2 MW 等於多少 kW？' } ];
+  const ACTS = ['直接作答', '搜尋：整句問題照抄', '搜尋：風機＋工單＋批號', '搜尋：批號＋通報／抽驗', '搜尋：告警代碼', '格式錯誤（無合法標籤）'];
+  /* 未訓練模型的偏好（手動設定）：愛照抄問題、常常太早作答、偶爾格式錯誤 */
+  const PRIOR = [1.2, 1.4, 0, 0, 0.2, 0.2];
+  const idx = rt.buildIndex(DOCS.map(d => ({ text:d.t })));
+  const cache = new Map();
+  function search(q, k){
+    const key = k + '|' + q;
+    if(!cache.has(key)) cache.set(key, rt.searchVector(idx, q, k).filter(h => h.score > 0).map(h => h.i));
+    return cache.get(key);
+  }
+  const batchOf = (Q, ev) => { const d = DOCS.find((d, i) => ev.includes(i) && d.key === 'w:' + Q.w); return d && d.batch; };
+  function evState(Q, ev){                       /* 模型看得到的狀態：問題類型＋手上已有的線索 */
+    if(Q.kind === 'know') return 'know|0';
+    if(Q.kind === 'look') return 'look|' + (ev.some(i => DOCS[i].key === 'm:' + Q.code) ? 1 : 0);
+    const b = batchOf(Q, ev);
+    return 'hop|' + (!b ? 0 : ev.some(i => DOCS[i].key === 'n:' + b) ? 2 : 1);
+  }
+  function query(Q, a, ev){
+    if(a === 1) return Q.q;
+    if(a === 2) return (Q.w || '') + ' 更換 維修工單 備品批號';
+    if(a === 3) return '煞車總成批號 ' + (Q.kind === 'hop' && batchOf(Q, ev) || '') + ' 技術通報 抽驗報告';
+    return (Q.code || '') + ' 告警';
+  }
+  function answer(Q, ev){                        /* 固定的「讀者」：有證據就照證據答，沒有就猜 */
+    const s = evState(Q, ev);
+    if(Q.kind === 'know') return Q.gold;
+    if(Q.kind === 'look') return s === 'look|1' ? Q.gold : '不確定的猜測';
+    if(s === 'hop|2') return DOCS.find((d, i) => ev.includes(i) && d.key === 'n:' + batchOf(Q, ev)).rel ? '有關' : '無關';
+    return '有關';
+  }
+  const B = 4;
+  const newPolicy = () => { const p = {}; ['know|0','look|0','look|1','hop|0','hop|1','hop|2'].forEach(s => p[s] = PRIOR.slice()); return p; };
+  const soft = z => { const m = Math.max(...z), e = z.map(x => Math.exp(x - m)), s = e.reduce((a, b) => a + b, 0); return e.map(x => x / s); };
+  function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  /* 對應論文 Algorithm 1：最多 B 次行動 */
+  function rollout(pol, Q, k, rnd, greedy){
+    let ev = [], n = 0; const steps = [];
+    for(let b = 0; b < B; b++){
+      const s = evState(Q, ev), p = soft(pol[s]);
+      let a = 0;
+      if(greedy) a = p.indexOf(Math.max(...p)); else { let u = rnd(); while(a < 5 && (u -= p[a]) > 0) a++; }
+      if(a === 0){ const ans = answer(Q, ev); steps.push({ s, a, ans }); return { steps, n, ok: ans === Q.gold, ans, grounded: Q.kind === 'know' || s === 'look|1' || s === 'hop|2' }; }
+      if(a === 5){ steps.push({ s, a }); continue; }
+      const q = query(Q, a, ev), hits = search(q, k); n++;
+      steps.push({ s, a, q, hits }); ev = [...new Set(ev.concat(hits))];
+    }
+    return { steps, n, ok:false, ans:null, grounded:false };
+  }
+  /* 展開所有可能軌跡，精確計算期望值（不是抽樣估計） */
+  function expect(pol, Q, k){
+    const go = (ev, b) => {
+      if(b === B) return { ok:0, n:0, g:0 };
+      const s = evState(Q, ev), p = soft(pol[s]), r = { ok:0, n:0, g:0 };
+      p.forEach((pa, a) => {
+        if(a === 0){ const ok = answer(Q, ev) === Q.gold; r.ok += pa * ok; r.g += pa * (ok && (Q.kind === 'know' || s === 'look|1' || s === 'hop|2')); return; }
+        const x = go(a === 5 ? ev : [...new Set(ev.concat(search(query(Q, a, ev), k)))], b + 1);
+        r.ok += pa * x.ok; r.g += pa * x.g; r.n += pa * (x.n + (a !== 5));
+      });
+      return r;
+    };
+    return go([], 0);
+  }
+  /* 一步訓練：每題抽 G 條軌跡，以組內平均當基準（GRPO 的核心想法；省略 clip 與 KL） */
+  const G = 5, LR = 0.25;
+  function trainStep(pol, k, lam, rnd){
+    const grad = {}; Object.keys(pol).forEach(s => grad[s] = [0,0,0,0,0,0]);
+    TRAIN.forEach(Q => {
+      const g = Array.from({ length:G }, () => rollout(pol, Q, k, rnd));
+      const r = g.map(x => (x.ok ? 1 : 0) - lam * x.n), m = r.reduce((a, b) => a + b, 0) / G;
+      const sd = Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / G);
+      if(sd < 1e-9) return;                      /* 整組同分：沒有訊號 */
+      g.forEach((x, i) => x.steps.forEach(st => {
+        const p = soft(pol[st.s]), A = (r[i] - m) / sd;
+        p.forEach((pa, a) => grad[st.s][a] += A * ((a === st.a) - pa) / G);
+      }));
+    });
+    Object.keys(pol).forEach(s => pol[s] = pol[s].map((z, a) => z + LR * grad[s][a]));
+  }
+  const evalSet = (pol, set, k) => { const r = set.map(Q => expect(pol, Q, k)); const m = f => r.reduce((a, x) => a + x[f], 0) / r.length; return { ok:m('ok'), n:m('n'), g:m('g'), each:r }; };
+  /* ---- 介面 ---- */
+  const before = newPolicy(), pct = x => Math.round(x * 100) + '%';
+  let pol, rnd, seed = 46, step, hist, lam = 0, qi = 0, who = 2, trajSeed = 1;
+  const K = () => +$('#k').value;
+  function reset(){ pol = newPolicy(); rnd = mulberry(seed); step = 0; hist = [Object.assign({ t:0 }, evalSet(pol, TEST, K()))]; render(); }
+  function train(n){ for(let i = 0; i < n; i++){ trainStep(pol, K(), lam, rnd); step++; if(step % 5 === 0) hist.push(Object.assign({ t:step }, evalSet(pol, TEST, K()))); } render(); }
+  /* 一般 RAG：整句問題查一次就作答 */
+  function once(Q){ const hits = search(Q.q, K()), s = evState(Q, hits), ans = answer(Q, hits);
+    return { steps:[{ a:1, q:Q.q, hits }, { a:0, ans }], n:1, ok:ans === Q.gold, ans, grounded: Q.kind === 'know' || s === 'look|1' || s === 'hop|2' }; }
+  function curve(){
+    const W = 640, H = 170, L = 40, Rr = 12, top = 10, bot = 26, mx = Math.max(100, step);
+    const x = t => L + (W - L - Rr) * t / mx, y = v => top + (H - top - bot) * (1 - v);
+    const line = (f, col, dash) => '<polyline fill="none" stroke="var(--' + col + ')" stroke-width="2.2"' + (dash ? ' stroke-dasharray="5 4"' : '') + ' points="' + hist.map(h => x(h.t).toFixed(1) + ',' + y(f(h)).toFixed(1)).join(' ') + '"/>' +
+      hist.slice(-1).map(h => '<circle r="3.5" fill="var(--' + col + ')" cx="' + x(h.t).toFixed(1) + '" cy="' + y(f(h)).toFixed(1) + '"/>').join('');
+    const lab = (X, Y, s, a) => '<text x="' + X + '" y="' + Y + '" font-size="12" fill="var(--muted)" text-anchor="' + a + '">' + s + '</text>';
+    const key = (c, s, d) => '<span><i style="display:inline-block;width:18px;border-top:2.5px ' + (d ? 'dashed' : 'solid') + ' var(--' + c + ');vertical-align:middle;margin-right:5px"></i>' + s + '</span>';
+    $('#curve').innerHTML = '<div style="font-size:13px;display:flex;flex-wrap:wrap;gap:4px 16px">' + key('warn', '答對率') + key('good', '有證據的答對率') + key('query', '平均搜尋次數 ÷ 4', 1) + '</div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="訓練曲線：測試題的答對率、有證據的答對率與平均搜尋次數" style="width:100%;height:auto;display:block">' +
+      [0, .5, 1].map(v => '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/>' + lab(L - 6, y(v) + 4, pct(v), 'end')).join('') +
+      lab(L, H - 6, '0', 'middle') + lab(W - Rr, H - 6, mx + ' 步', 'end') +
+      line(h => h.n / 4, 'query', 1) + line(h => h.ok, 'warn') + line(h => h.g, 'good') + '</svg>';
+  }
+  function render(){
+    const k = K(), now = evalSet(pol, TEST, k), b0 = evalSet(before, TEST, k), one = TEST.map(once);
+    $('#kv').textContent = k; $('#stat').textContent = '已訓練 ' + step + ' 步｜種子 ' + seed;
+    curve();
+    const row = (n, ok, g, s, on) => '<tr' + (on ? ' style="font-weight:700"' : '') + '><td>' + n + '</td><td>' + pct(ok) + '</td><td>' + pct(g) + '</td><td>' + s.toFixed(2) + '</td></tr>';
+    const avg = f => one.reduce((a, x) => a + f(x), 0) / one.length;
+    $('#cmp').innerHTML = '<table class="cmp" style="margin:0;font-size:13px"><tr><th>4 題測試題（期望值）</th><th>答對率</th><th>有證據的答對率</th><th>平均搜尋次數</th></tr>' +
+      row('一般 RAG：照抄問題查一次', avg(x => +x.ok), avg(x => +(x.ok && x.grounded)), 1) + row('訓練前', b0.ok, b0.g, b0.n) + row('目前策略（' + step + ' 步）', now.ok, now.g, now.n, 1) + '</table>' +
+      '<div class="muted" style="font-size:12.5px;margin-top:6px">有證據：作答時已查到該查的文件；不需查證的換算題，答對就算。</div>';
+    const ST = [['know|0', '換算或名詞題'], ['look|0', '告警定義題，還沒查到'], ['hop|0', '批號題，還不知道批號'], ['hop|1', '批號題，已知批號、沒有通報'], ['hop|2', '批號題，已查到通報']];
+    $('#pol').innerHTML = '<div style="font-size:13px;margin-bottom:4px">目前策略在各狀態下的首選行動（括號為訓練前的機率）</div><div style="display:grid;gap:6px">' + ST.map(([s, n]) => {
+      const p = soft(pol[s]), a = p.indexOf(Math.max(...p));
+      return '<div class="hit"><div class="meta"><span>' + n + '</span><span>' + pct(p[a]) + '（' + pct(soft(before[s])[a]) + '）</span></div><div style="font-size:13.5px">' + ACTS[a] + '</div><div class="score-bar"><b style="width:' + (p[a] * 100).toFixed(1) + '%"></b></div></div>';
+    }).join('') + '</div>';
+    traj();
+  }
+  function traj(){
+    const Q = TEST[qi], T = who === 0 ? once(Q) : rollout(who === 1 ? before : pol, Q, K(), mulberry(trajSeed * 7919 + qi));
+    let gen = 0, ret = 0;
+    const seg = (tag, txt, col, mine) => { if(mine) gen += txt.length; else ret += txt.length;
+      return '<div style="border-left:3px ' + (mine ? 'solid' : 'dashed') + ' var(--' + col + ');padding:3px 10px;font-size:13.5px;overflow-wrap:anywhere"><code>&lt;' + tag + '&gt;</code> ' + esc(txt) + '</div>'; };
+    const h = T.steps.map(s => s.a === 0 ? seg('answer', s.ans, T.ok ? 'good' : 'bad', 1) : s.a === 5 ? '<div style="border-left:3px solid var(--bad);padding:3px 10px;font-size:13.5px">沒有合法標籤 → 系統補上「我的行動不正確，讓我重想」</div>'
+      : seg('search', s.q, 'query', 1) + seg('information', s.hits.map(i => DOCS[i].t).join('　'), 'doc', 0)).join('');
+    const end = T.ans === null ? '用完 4 次行動仍未作答，獎勵 0' : T.ok ? (T.grounded ? '答對，且有證據，答案獎勵 1' : '答對，但沒有證據（猜的），答案獎勵仍是 1') : '答錯（正解：' + Q.gold + '），答案獎勵 0';
+    $('#traj').innerHTML = '<div class="hit ' + (T.ok && T.grounded ? 'top' : '') + '"><div class="meta"><span>搜尋 ' + T.n + ' 次</span></div><div style="font-size:14px;margin:4px 0"><b>' + esc(Q.q) + '</b></div><div style="display:grid;gap:5px">' + h +
+      '</div><div style="font-size:13.5px;margin-top:8px;font-weight:700;color:var(--' + (T.ok ? (T.grounded ? 'good' : 'warn') : 'bad') + ')">' + esc(end) + '</div>' +
+      '<div class="muted" style="font-size:12.5px;margin-top:4px">實線：模型生成 ' + gen + ' 字，計入損失｜虛線：檢索填入 ' + ret + ' 字，遮罩</div></div>';
+  }
+  $('#qs').innerHTML = TEST.map((Q, i) => '<button type="button" data-q="' + i + '"' + (i ? '' : ' class="on"') + '>' + ['WTG-31 批號', 'WTG-08 批號', 'PT-211 定義', '單位換算'][i] + '</button>').join('');
+  const pick = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => { document.querySelectorAll(sel).forEach(x => x.classList.toggle('on', x === b)); fn(b); }));
+  pick('#lam button', b => { lam = +b.dataset.v; reset(); });
+  pick('#qs button', b => { qi = +b.dataset.q; traj(); });
+  pick('#who button[data-v]', b => { who = +b.dataset.v; traj(); });
+  $('#again').addEventListener('click', () => { trajSeed++; traj(); });
+  $('#k').addEventListener('input', reset);
+  $('#t10').addEventListener('click', () => train(10));
+  $('#t100').addEventListener('click', () => train(100));
+  $('#reset').addEventListener('click', reset);
+  $('#reseed').addEventListener('click', () => { seed++; reset(); });
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -46,6 +46,7 @@
     { "slug": "chain-of-note", "title": "Chain-of-Note：先替每段檢索結果寫閱讀筆記，再回答", "en": "Chain-of-Note", "level": 2, "status": "done", "file": "lessons/043-chain-of-note.html", "scenario": "技師問 PT-230 備援電源測試失敗的處置，檢索結果混了 OW-6 舊手冊、無關的 PT-203 段落與正確段落；模型先逐段寫筆記判斷相關與否，全部無關時回答「手冊未載明」" },
     { "slug": "replug", "title": "REPLUG：每段文件各自生成，再依檢索分數加權合併", "en": "REPLUG Ensemble", "level": 3, "status": "done", "file": "lessons/044-replug.html", "scenario": "YW-042 偏航誤差的前 5 段各自搭配問題讓模型預測答案，依檢索分數加權合併機率，比較與把 5 段全部串進上下文的差異" },
     { "slug": "longrag", "title": "LongRAG：檢索單位放大到整章，交給長上下文模型閱讀", "en": "LongRAG", "level": 3, "status": "done", "file": "lessons/045-longrag.html", "scenario": "技師問齒輪箱 GB-117 高速軸軸承溫度過高的完整排查流程；短片段檢索要撈 20 段且常漏掉跨節的步驟，改以整節或相關章節合併成長檢索單位，只取前幾個單位交給長上下文模型閱讀，比較召回率、片段數與閱讀成本" },
-    { "slug": "search-r1", "title": "Search-R1：用強化學習訓練模型邊推理邊搜尋", "en": "Search-R1 (RL-trained Search Agent)", "level": 3, "status": "todo", "scenario": "值班人員問 WTG-31 的 PT-205 旋角馬達煞車異常是否與上週更換的備品批號有關；比較提示詞驅動的代理人與經強化學習訓練、會自己決定何時送出 <search> 查詢與何時作答的模型，觀察搜尋次數、查詢品質與只以最終答案正確與否給獎勵的設計" }
+    { "slug": "search-r1", "title": "Search-R1：用強化學習訓練模型邊推理邊搜尋", "en": "Search-R1 (RL-trained Search Agent)", "level": 3, "status": "done", "scenario": "值班人員問 WTG-31 的 PT-205 旋角馬達煞車異常是否與上週更換的備品批號有關；比較提示詞驅動的代理人與經強化學習訓練、會自己決定何時送出 <search> 查詢與何時作答的模型，觀察搜尋次數、查詢品質與只以最終答案正確與否給獎勵的設計", "file": "lessons/046-search-r1.html" },
+    { "slug": "raft", "title": "RAFT：帶著干擾文件一起微調，讓模型學會只引用對的段落", "en": "RAFT (Retrieval-Augmented Fine-Tuning)", "level": 3, "status": "todo", "scenario": "技師查 OW-8 的 GB-117 排除步驟，檢索結果混進 OW-6 舊手冊與 GN-133 發電機軸承段落；比較未微調、只用正確文件微調，以及混入干擾文件並要求引述原文的 RAFT，觀察答案正確率、引用正確率與干擾段數的關係" }
 ]
 }
